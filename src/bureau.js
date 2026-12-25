@@ -145,7 +145,7 @@ canvas.addEventListener('pointermove', (e) => {
 const bouton = $('#nuit');
 const dire = () => {
   bouton.textContent = etat.nuit ? 'Passer au jour' : 'Passer à la nuit';
-  document.body.classList.toggle('nuit', !!etat.nuit);
+  document.documentElement.classList.toggle('nuit', !!etat.nuit);
 };
 bouton.onclick = () => { etat.nuit = 1 - etat.nuit; dire(); };
 dire();
