@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <!-- tete -->
+  <title>Fabien Bounoir, développeur full stack à Montpellier</title>
+  <meta name="description" content="Développeur full stack et mobile à Montpellier. Trams en temps réel, montre qui compte les répétitions, ponts de levage en réseau local : mes projets et mon parcours.">
+  <meta property="og:title" content="Fabien Bounoir, développeur full stack à Montpellier">
+  <meta property="og:description" content="Des logiciels branchés sur le monde réel : des trams, des poignets, des ponts de levage.">
+  <meta property="og:url" content="https://fabienbounoir.github.io/portfolio/">
+  <link rel="canonical" href="https://fabienbounoir.github.io/portfolio/">
+  <script type="module" src="/src/accueil.js"></script>
+</head>
+<body>
+  <div class="ciel">
+    <!-- entete -->
+    <div class="heros">
+      <div class="texte">
+        <h1>Je branche du code sur le monde réel</h1>
+        <p>Des trams, des poignets, des ponts de levage. Je suis Fabien, développeur full stack et mobile à Montpellier.</p>
+        <div class="actions">
+          <a class="bouton" href="%BASE_URL%bureau/">Entrer dans le bureau 3D</a>
+          <a class="bouton clair" href="#projets">Voir les projets</a>
+        </div>
+      </div>
+      <picture>
+        <source media="(prefers-color-scheme: dark)" srcset="/img/bureau-nuit-900.webp 900w, /img/bureau-nuit-1800.webp 1800w" sizes="(max-width: 820px) 100vw, 58vw">
+        <img src="/img/bureau-jour-1800.webp" srcset="/img/bureau-jour-900.webp 900w, /img/bureau-jour-1800.webp 1800w" sizes="(max-width: 820px) 100vw, 58vw" width="1800" height="1440" fetchpriority="high" alt="Maquette 3D de mon bureau : un écran avec la carte des trams, un rack de musculation, une voiture sur un pont de levage, mon chat, et un tram bleu qui fait le tour de la pièce.">
+      </picture>
+    </div>
+  </div>
+
+  <main id="corps" class="corps ligne">
+    <section id="projets">
+      <div class="duo">
+        <div class="texte">
+          <h2><a href="%BASE_URL%projets/tamtrambus/">TamTramBus</a></h2>
+          <p class="accroche">Les trams et les bus de Montpellier en temps réel, à partir des données ouvertes de TaM.</p>
+          <p>Un véhicule ne donne sa position qu’une fois par minute environ. Le reste du temps, l’app doit deviner où il est. J’ai enregistré mes propres trajets pour mesurer l’erreur, puis la réduire.</p>
+          <a class="bouton clair" href="%BASE_URL%projets/tamtrambus/">Voir comment ça marche</a>
+        </div>
+        <div>
+          <div class="visuel nuit"><canvas id="reseau" role="img" aria-label="Carte en direct des trams de Montpellier"></canvas></div>
+          <p class="releve discret" id="releve" aria-live="off">Lecture des positions…</p>
+        </div>
+      </div>
+    </section>
+
+    <section style="--c: var(--or)">
+      <div class="duo">
+        <div class="texte">
+          <h2><a href="%BASE_URL%projets/muscouns/">Muscouns</a></h2>
+          <p class="accroche">Une app de musculation pour iPhone et Apple Watch. La montre reconnaît l’exercice et compte les répétitions.</p>
+          <p>Le gyroscope et l’accéléromètre sont lus 50 fois par seconde. Le comptage se fait sur la montre, sans serveur et sans modèle à entraîner.</p>
+          <a class="bouton clair" href="%BASE_URL%projets/muscouns/">Essayer le compteur</a>
+        </div>
+        <div class="visuel tel"><img src="/img/muscouns-seance.webp" width="560" height="1217" loading="lazy" alt="Écran d’une séance dans Muscouns : squat à la barre, séries validées et disques à charger."></div>
+      </div>
+    </section>
+
+    <section style="--c: var(--l2)">
+      <div class="duo">
+        <div class="texte">
+          <h2><a href="%BASE_URL%projets/liftmaster/">LiftMaster</a></h2>
+          <p class="accroche">Les ponts de levage d’un garage de pneus, affichés en direct sur la télé de l’atelier.</p>
+          <p>Un Raspberry Pi, des écrans et des postes qui se trouvent tout seuls sur le réseau local. Si le courant saute, tout repart sans que personne n’y touche.</p>
+          <a class="bouton clair" href="%BASE_URL%projets/liftmaster/">Débrancher le serveur, pour voir</a>
+        </div>
+        <div class="visuel"><img src="/img/atelier.webp" width="1200" height="900" loading="lazy" alt="Maquette 3D de l’atelier : une voiture bleue levée sur un pont orange, à côté d’un écran qui montre l’état des trois ponts."></div>
+      </div>
+    </section>
+
+    <section id="autres" style="--c: var(--l5)">
+      <h2>Et aussi</h2>
+      <ul class="autres">
+        <li><h3><a href="https://github.com/FabienBounoir/claude-touchbar">Claude Touch Bar</a></h3><p>Une app macOS en Swift qui montre l’état de mes sessions Claude Code dans la Touch Bar. Un appui ouvre le bon onglet du terminal.</p></li>
+        <li><h3><a href="https://anotherpp.vercel.app/">Another Planning Poker</a></h3><p>Du planning poker en temps réel, en Svelte. Mon équipe chez Sopra Steria s’en est servie pour ses sprints.</p></li>
+        <li><h3><a href="https://github.com/FabienBounoir/furbulous-litterbox-home-assistant">Furbulous pour Home Assistant</a></h3><p>La litière connectée de mon chat Milo, en temps réel dans la maison : présence, poids, visites et alertes.</p></li>
+        <li><h3><a href="https://github.com/FabienBounoir/MMM-TamTramBus">Miroir connecté</a></h3><p>Un miroir monté à la main et mes modules MagicMirror² : trams, météo, agenda, e-sport.</p></li>
+        <li><h3><a href="https://github.com/FabienBounoir/jingle-quest">Jingle Quest</a></h3><p>Un calendrier de l’Avent d’entreprise : une quête par jour, un classement en direct et la connexion de l’entreprise.</p></li>
+        <li><h3><a href="https://bounsbot.com/">Bouns’Bot</a></h3><p>Un bot Discord multilingue et son site de configuration, commencés en 2021 pendant mes études.</p></li>
+      </ul>
+    </section>
+
+    <section id="contact">
+      <div class="pile">
+        <h2>On en parle ?</h2>
+        <p class="accroche">Je suis ouvert à un nouveau poste et aux missions freelance.</p>
+        <p>Ce que j’aime le plus : une app mobile, des données en temps réel, ou du matériel à faire parler.</p>
+        <div class="actions">
+          <a class="bouton" href="mailto:bounoirfabien@gmail.com">M’écrire un email</a>
+          <a class="bouton clair" href="https://www.linkedin.com/in/bouns/">LinkedIn</a>
+          <a class="bouton clair" href="https://github.com/FabienBounoir">GitHub</a>
+        </div>
+      </div>
+    </section>
+  </main>
+  <!-- pied -->
+</body>
+</html>

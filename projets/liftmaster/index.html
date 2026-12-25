@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <!-- tete -->
+  <title>LiftMaster : un atelier qui se connecte tout seul | Fabien Bounoir</title>
+  <meta name="description" content="LiftMaster affiche les ponts de levage d’un garage en direct. Les appareils se trouvent seuls sur le réseau local et repartent après une panne.">
+  <meta property="og:title" content="LiftMaster, par Fabien Bounoir">
+  <meta property="og:url" content="https://fabienbounoir.github.io/portfolio/projets/liftmaster/">
+  <script type="module" src="/src/atelier.js"></script>
+</head>
+<body>
+  <!-- entete -->
+  <main id="corps" class="corps projet">
+    <section class="intro">
+      <div data-panneau>
+        <h1>LiftMaster</h1>
+        <p class="accroche">Les ponts de levage d’un garage de pneus, affichés en direct sur la télé de l’atelier et pilotés depuis l’accueil.</p>
+        <p>Un Raspberry Pi garde l’état des ponts et la file d’attente. La télé, le PC et la tablette le trouvent seuls sur le réseau local, sans adresse à taper, puis restent synchronisés par WebSocket.</p>
+        <p>Dans un garage, personne ne redémarre un serveur. Tout est donc pensé pour repartir seul après une coupure de courant.</p>
+      </div>
+    </section>
+
+    <section>
+      <h2>Débranche le serveur</h2>
+      <p>Cette simulation suit le vrai comportement : cinq essais, puis une recherche sur le réseau jusqu’à retrouver le Raspberry Pi. Les délais sont raccourcis.</p>
+      <div class="bande">
+        <div class="actions">
+          <button class="bouton" id="ajouter">Ajouter une voiture</button>
+          <button class="bouton clair" id="couper">Débrancher le serveur</button>
+        </div>
+        <div class="atelier">
+          <div class="serveur" id="serveur"><strong>Raspberry Pi</strong><span></span></div>
+          <div class="poste"><strong>Télé de l’atelier</strong><span></span></div>
+          <div class="poste"><strong>PC d’accueil</strong><span></span></div>
+          <div class="poste"><strong>Tablette</strong><span></span></div>
+          <div class="pont"><strong>Pont 1</strong><span></span></div>
+          <div class="pont"><strong>Pont 2</strong><span></span></div>
+          <div class="pont"><strong>Pont 3</strong><span></span></div>
+        </div>
+        <ul id="journal" role="log" aria-label="Journal de l’atelier"></ul>
+      </div>
+    </section>
+
+    <section>
+      <h2>Qui surveille quoi</h2>
+      <p>Chaque panne possible a son gardien. Un programme peut planter, mais aussi rester ouvert et ne plus répondre : ce sont deux cas différents.</p>
+      <dl class="cartel">
+        <dt>Le serveur plante</dt><dd>Le système le relance aussitôt.</dd>
+        <dt>Il ne répond plus</dt><dd>Un contrôle chaque minute le redémarre.</dd>
+        <dt>Le Pi est figé</dt><dd>Son chien de garde matériel le réinitialise.</dd>
+        <dt>L’affichage gèle</dt><dd>La page envoie un battement régulier. S’il s’arrête, l’app est relancée.</dd>
+        <dt>Coupure pendant l’écriture</dt><dd>Les fichiers sont remplacés d’un bloc, jamais à moitié écrits.</dd>
+      </dl>
+    </section>
+
+    <section>
+      <h2>Des mises à jour sans déplacement</h2>
+      <p>Chaque Raspberry Pi vérifie s’il existe une nouvelle version, contrôle sa signature et l’installe quand l’atelier est vide. Si le service ne redémarre pas bien, il revient seul à la version d’avant.</p>
+    </section>
+
+    <section>
+      <h2>Mesurer avant de choisir</h2>
+      <p>L’écran de veille joue une vidéo, mais un Raspberry Pi 5 n’a pas de décodeur matériel pour le H.264. En 1080p, l’image sautait. J’ai mesuré, puis fait convertir chaque vidéo à l’envoi.</p>
+      <table class="chiffres">
+        <thead><tr><th scope="col">Sur le Raspberry Pi 5</th><th scope="col">1080p</th><th scope="col">720p</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">Processeur utilisé par l’affichage</th><td>161 %</td><td>91 %</td></tr>
+          <tr><th scope="row">Charge de chaque fil de décodage</th><td>72 %</td><td>37 %</td></tr>
+        </tbody>
+      </table>
+      <p class="discret">100 % correspond à un cœur du processeur. Le Raspberry Pi 5 en a quatre.</p>
+    </section>
+
+    <section>
+      <h2>Les outils</h2>
+      <dl class="cartel">
+        <dt>Serveur</dt><dd>Node.js, Express et WebSocket, en service systemd.</dd>
+        <dt>Écrans</dt><dd>Svelte dans une app Tauri, en Rust, pour Windows, Linux et Android.</dd>
+        <dt>Découverte</dt><dd>mDNS, le protocole qui fait apparaître une imprimante sans la configurer.</dd>
+        <dt>Annonces</dt><dd>Une voix française générée sur le Raspberry Pi, sans internet.</dd>
+      </dl>
+      <a class="bouton clair" href="%BASE_URL%parcours/">Voir mon parcours</a>
+    </section>
+  </main>
+  <!-- pied -->
+</body>
+</html>

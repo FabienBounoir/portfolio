@@ -1,0 +1,51 @@
+@import './base.css';
+
+html, body { height: 100%; overflow: hidden; }
+body { background: #cfe3f3; color-scheme: light; transition: background 0.6s; }
+body.nuit { background: #13204a; color-scheme: dark; }
+canvas { position: fixed; inset: 0; width: 100%; height: 100%; touch-action: none; opacity: 0; transition: opacity 0.7s; }
+.pret canvas { opacity: 1; }
+
+.barre { position: fixed; z-index: 2; inset: 0 0 auto; display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 0.75rem; padding: 1.1rem 1.4rem; pointer-events: none; }
+.barre > * { pointer-events: auto; }
+.barre h1 { font-size: 1.35rem; margin-right: auto; transition: opacity 0.3s; }
+.ouvert .barre h1 { opacity: 0; }
+.barre .bouton { min-height: 2.75rem; padding: 0.4rem 1rem 0.3rem; font-size: 1rem; }
+.aide { position: fixed; left: 0; right: 0; bottom: 1.2rem; text-align: center; max-width: none; font-size: 1rem; padding-inline: 1rem; pointer-events: none; transition: opacity 0.3s; }
+.aide span { display: inline-block; padding: 0.5rem 1rem 0.38rem; border-radius: 0.45rem; background: light-dark(#cfe3f3d9, #13204ad9); }
+.ouvert .aide, .touche .aide { opacity: 0; }
+
+#lieux { list-style: none; padding: 0; transition: opacity 0.25s; }
+.pret #lieux a { position: fixed; left: 0; top: 0; }
+#lieux a { display: block; white-space: nowrap; padding: 0.5rem 0.85rem 0.38rem; border-radius: 0.45rem; background: #fff; color: #10204a; font-weight: 700; font-size: 1rem; line-height: 1.2; text-decoration: none; box-shadow: 0 2px 0 #10204a33; }
+#lieux a:hover, #lieux a.vise, #lieux a:focus-visible { background: #005ca9; color: #fff; z-index: 1; }
+.ouvert #lieux { opacity: 0; visibility: hidden; }
+body:not(.pret) #lieux { visibility: hidden; }
+
+#panneau { position: fixed; z-index: 3; top: 0; right: 0; bottom: 0; width: min(46vw, 560px); overflow-y: auto; overscroll-behavior: contain; background: var(--fond); color: var(--encre); padding: 1.5rem 2.25rem 2.5rem; animation: entrer 0.45s cubic-bezier(0.2, 0.8, 0.2, 1); }
+#panneau[hidden] { display: none; }
+@keyframes entrer { from { transform: translateX(100%); } }
+#fermer { position: sticky; top: 0; margin: 0 0 0.75rem auto; display: flex; min-height: 2.75rem; padding: 0.4rem 1rem 0.3rem; font-size: 1rem; }
+#contenu { display: grid; gap: 1.4rem; justify-items: start; }
+#contenu :is(h1, h2) { font-size: 2.2rem; }
+#contenu [data-panneau], #contenu > section, #contenu .pile { display: grid; gap: 1.1rem; justify-items: start; }
+#contenu .accroche { font-size: 1.2rem; line-height: 1.45; font-weight: 500; }
+#contenu .autres, #contenu .trajet { list-style: none; padding: 0; display: grid; gap: 1.3rem; }
+#contenu .discret, #contenu .quand { color: var(--doux); font-size: 1rem; }
+#contenu .actions { display: flex; flex-wrap: wrap; gap: 0.6rem; }
+
+.secours { display: none; position: fixed; inset: 0; place-content: center; justify-items: center; gap: 1.2rem; padding: 2rem; text-align: center; }
+.sans3d .secours { display: grid; }
+.sans3d :is(.aide, #lieux, #nuit) { display: none; }
+
+@media (max-width: 820px) {
+  .barre { padding: 0.8rem 1rem; }
+  .barre h1 { width: 100%; font-size: 1.2rem; }
+  /* pas la place de poser les étiquettes sur les objets : une rangée de boutons en bas */
+  #lieux { position: fixed; z-index: 1; inset: auto 0 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 0.5rem; padding: 1rem 1rem calc(1.25rem + env(safe-area-inset-bottom)); }
+  .pret #lieux a { position: static; transform: none !important; padding: 0.75rem 0.9rem 0.6rem; }
+  .aide { bottom: auto; top: 7.2rem; }
+  #panneau { top: auto; left: 0; width: auto; height: 60dvh; padding: 0.9rem 1.25rem 2rem; border-radius: 1.1rem 1.1rem 0 0; }
+  @keyframes entrer { from { transform: translateY(100%); } }
+}
+@media (prefers-reduced-motion: reduce) { #panneau { animation: none; } canvas, body { transition: none; } }

@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <!-- tete -->
+  <title>TamTramBus : le réseau de Montpellier en temps réel | Fabien Bounoir</title>
+  <meta name="description" content="Comment TamTramBus transforme les données ouvertes de TaM en carte fluide : GTFS, temps réel, estimation de position mesurée sur le terrain.">
+  <meta property="og:title" content="TamTramBus, par Fabien Bounoir">
+  <meta property="og:url" content="https://fabienbounoir.github.io/portfolio/projets/tamtrambus/">
+  <script type="module" src="/src/accueil.js"></script>
+</head>
+<body>
+  <!-- entete -->
+  <main id="corps" class="corps projet">
+    <section class="intro">
+      <div data-panneau>
+        <h1>TamTramBus</h1>
+        <p class="accroche">Les trams et les bus de Montpellier en temps réel, à partir des données ouvertes de la métropole. Une app iPhone, une carte 3D sur le web et un module pour mon miroir connecté.</p>
+        <p>Un véhicule donne sa position une fois par minute environ, avec du retard. Entre deux relevés, l’app avance le tram le long de la voie, à la vitesse que cette ligne tient d’habitude à cet endroit.</p>
+        <p>Pour vérifier, j’ai pris le tram avec un enregistreur GPS, puis comparé ma vraie position à celle affichée, seconde par seconde.</p>
+        <div class="actions">
+          <a class="bouton" href="https://tamtrambus.bounsbot.com/live/">Ouvrir la carte 3D</a>
+          <a class="bouton clair" href="https://apps.apple.com/app/id6842184258">Voir sur l’App Store</a>
+        </div>
+      </div>
+      <div class="grand">
+        <div class="visuel nuit"><canvas id="reseau" role="img" aria-label="Carte en direct des trams de Montpellier"></canvas></div>
+        <p class="releve discret" id="releve">Lecture des positions…</p>
+        <p class="discret">Les gros points sont les trams et le bustram, les petits les bus. Les positions viennent de mon serveur, toutes les 20 secondes.</p>
+      </div>
+    </section>
+
+    <section>
+      <h2>De l’open data à l’écran</h2>
+      <p>Montpellier publie ses horaires au format GTFS et ses véhicules en GTFS-RT. Ces fichiers sont faits pour des machines : l’app ne les lit jamais directement.</p>
+      <dl class="cartel">
+        <dt>Horaires</dt><dd>Importés chaque jour dans PostgreSQL et PostGIS.</dd>
+        <dt>Temps réel</dt><dd>Un programme en Go lit positions, retards et alertes, et les garde dans Redis.</dd>
+        <dt>API</dt><dd>Un seul serveur Go répond à l’app, à la carte 3D, au miroir et à cette page.</dd>
+        <dt>App</dt><dd>Expo et React Native, avec widget, Apple Watch et App Clip.</dd>
+        <dt>Carte 3D</dt><dd>MapLibre et Three.js, avec une vue depuis la cabine.</dd>
+      </dl>
+    </section>
+
+    <section>
+      <h2>Prouver que ça s’améliore</h2>
+      <p>« Le tram a l’air de mieux avancer » ne prouve rien. J’ai rejoué l’affichage sur mes trajets enregistrés, avant et après chaque changement. Voici l’effet d’un seul : attendre à quai le temps habituel, puis repartir, au lieu de figer le véhicule.</p>
+      <table class="chiffres">
+        <thead><tr><th scope="col">Sur mes trajets enregistrés</th><th scope="col">Avant</th><th scope="col">Après</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">Écart moyen avec la vraie position</th><td>168 m</td><td>151 m</td></tr>
+          <tr><th scope="row">Temps figé alors que le véhicule roule</th><td>23 %</td><td>15 %</td></tr>
+        </tbody>
+      </table>
+      <p>Ensuite, le modèle a appris le rythme de chaque ligne : combien de temps à chaque station, et à quelle vitesse entre deux.</p>
+    </section>
+
+    <section>
+      <h2>L’app</h2>
+      <div class="captures" tabindex="0" role="group" aria-label="Captures de l’app">
+        <img src="/img/tamtrambus-02.webp" width="560" height="1217" loading="lazy" alt="Carte du réseau avec les trams en mouvement.">
+        <img src="/img/tamtrambus-01.webp" width="560" height="1217" loading="lazy" alt="Prochains passages des arrêts à proximité.">
+        <img src="/img/tamtrambus-04.webp" width="560" height="1217" loading="lazy" alt="Fiche d’un arrêt avec les minutes d’attente par ligne.">
+        <img src="/img/tamtrambus-03.webp" width="560" height="1217" loading="lazy" alt="Bilan du mois avec les rames qui ont le plus roulé.">
+        <img src="/img/tamtrambus-08.webp" width="560" height="1217" loading="lazy" alt="Liste des rames du réseau avec leur livrée.">
+      </div>
+      <a class="bouton clair" href="%BASE_URL%projets/muscouns/">Projet suivant : Muscouns</a>
+    </section>
+  </main>
+  <!-- pied -->
+</body>
+</html>

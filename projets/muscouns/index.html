@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <!-- tete -->
+  <title>Muscouns : la montre qui compte les répétitions | Fabien Bounoir</title>
+  <meta name="description" content="Muscouns reconnaît l’exercice et compte les répétitions avec le gyroscope de l’Apple Watch. Essaie l’algorithme dans la page.">
+  <meta property="og:title" content="Muscouns, par Fabien Bounoir">
+  <meta property="og:url" content="https://fabienbounoir.github.io/portfolio/projets/muscouns/">
+  <script type="module" src="/src/poignet.js"></script>
+</head>
+<body>
+  <!-- entete -->
+  <main id="corps" class="corps projet">
+    <section class="intro">
+      <div data-panneau>
+        <h1>Muscouns</h1>
+        <p class="accroche">Une app de musculation pour iPhone et Apple Watch. La montre reconnaît l’exercice, compte les répétitions, note la série et lance le repos.</p>
+        <p>Elle lit l’accéléromètre et le gyroscope 50 fois par seconde. Une répétition, c’est un geste qui ressemble au précédent : l’algorithme cherche la plus longue suite de gestes semblables, sur neuf mesures à la fois.</p>
+        <p>Tout se calcule sur la montre, sans compte ni connexion, et ça compte dès la première série.</p>
+        <div class="actions">
+          <a class="bouton" href="https://muscouns.bounsbot.com/">Voir le site de l’app</a>
+        </div>
+        <p class="discret">En test sur TestFlight, bientôt sur l’App Store.</p>
+      </div>
+    </section>
+
+    <section>
+      <h2>Essaie le compteur</h2>
+      <p>La page fabrique le mouvement d’un poignet, avec du bruit et un rythme irrégulier. Le compteur ne reçoit que ce signal, jamais la réponse. C’est l’algorithme de la montre, réécrit en JavaScript.</p>
+      <div class="bande">
+        <fieldset class="reglages">
+          <legend class="discret">Exercice</legend>
+          <label><input type="radio" name="exercice" value="curl" checked> Curl</label>
+          <label><input type="radio" name="exercice" value="developpe"> Développé couché</label>
+          <label><input type="radio" name="exercice" value="presse"> Presse à cuisses</label>
+        </fieldset>
+        <div class="reglages">
+          <label>Répétitions <input type="range" id="reps" min="4" max="12" value="8"> <output id="nb">8</output></label>
+          <button class="bouton" id="lancer">Faire la série</button>
+        </div>
+        <canvas id="courbe" role="img" aria-label="Signal du poignet pendant la série"></canvas>
+        <p class="verdict" id="verdict" role="status">Prêt.</p>
+        <p class="discret" id="explication">Trois des neuf mesures sont tracées, les plus parlantes pour l’exercice choisi.</p>
+      </div>
+    </section>
+
+    <section>
+      <h2>Reconnaître l’exercice</h2>
+      <p>Chaque série validée laisse une signature : sa répétition moyenne, en douze instants de neuf mesures. À la série suivante, la montre cherche la plus proche. Rien à réentraîner, chaque série en ajoute une.</p>
+      <table class="chiffres">
+        <thead><tr><th scope="col">Sur une séance test, la mienne</th><th scope="col">Écart</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">Entre deux séries du même exercice</th><td>0,24 au plus</td></tr>
+          <tr><th scope="row">Avec un autre exercice</th><td>0,59 au moins</td></tr>
+        </tbody>
+      </table>
+      <p>Les deux groupes ne se touchent pas, mais ce n’est qu’une séance et qu’une personne. Quand la montre hésite, elle propose les exercices les plus probables et on choisit.</p>
+    </section>
+
+    <section>
+      <h2>Autour du compteur</h2>
+      <dl class="cartel">
+        <dt>iPhone</dt><dd>Expo et React Native, avec un module natif en Swift.</dd>
+        <dt>Montre</dt><dd>SwiftUI et Core Motion. L’enregistrement tourne sur sa propre file, rien ne peut l’arrêter.</dd>
+        <dt>Relecture</dt><dd>Chaque série se rejoue en 3D à partir du mouvement enregistré.</dd>
+        <dt>Données</dt><dd>Sur l’appareil et dans l’iCloud de la personne. Partager ses mouvements pour améliorer la montre reste un choix, demandé une fois.</dd>
+        <dt>Langues</dt><dd>Français, anglais, espagnol et italien.</dd>
+      </dl>
+      <div class="captures" tabindex="0" role="group" aria-label="Captures de l’app">
+        <img src="/img/muscouns-seance.webp" width="560" height="1217" loading="lazy" alt="Une séance en cours : squat à la barre.">
+        <img src="/img/muscouns-recuperation.webp" width="560" height="1217" loading="lazy" alt="Récupération des muscles, dessinée sur un corps de face et de dos.">
+        <img src="/img/muscouns-courbe.webp" width="560" height="1217" loading="lazy" alt="Courbe du poids maximal au développé couché.">
+        <img src="/img/muscouns-journal.webp" width="560" height="1217" loading="lazy" alt="Journal des séances passées.">
+      </div>
+      <a class="bouton clair" href="%BASE_URL%projets/liftmaster/">Projet suivant : LiftMaster</a>
+    </section>
+  </main>
+  <!-- pied -->
+</body>
+</html>

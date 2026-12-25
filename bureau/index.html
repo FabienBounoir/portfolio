@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <!-- tete -->
+  <title>Le bureau 3D de Fabien Bounoir</title>
+  <meta name="description" content="Visite mon bureau en 3D : chaque objet raconte un projet. La carte des trams sur l’écran est en direct.">
+  <meta property="og:title" content="Le bureau 3D de Fabien Bounoir">
+  <meta property="og:url" content="https://fabienbounoir.github.io/portfolio/bureau/">
+  <script type="module" src="/src/bureau.js"></script>
+</head>
+<body>
+  <canvas aria-hidden="true"></canvas>
+  <header class="barre">
+    <h1>Le bureau de Fabien</h1>
+    <button class="bouton clair" id="nuit">Passer à la nuit</button>
+    <a class="bouton" href="%BASE_URL%">Version simple</a>
+  </header>
+  <nav aria-label="Objets du bureau">
+    <ul id="lieux">
+      <li><a data-lieu="tamtrambus" href="%BASE_URL%projets/tamtrambus/">TamTramBus</a></li>
+      <li><a data-lieu="muscouns" href="%BASE_URL%projets/muscouns/">Muscouns</a></li>
+      <li><a data-lieu="liftmaster" href="%BASE_URL%projets/liftmaster/">LiftMaster</a></li>
+      <li><a data-lieu="parcours" href="%BASE_URL%parcours/">Parcours</a></li>
+      <li><a data-lieu="projets" href="%BASE_URL%#autres">Autres projets</a></li>
+      <li><a data-lieu="contact" href="%BASE_URL%#contact">Contact</a></li>
+    </ul>
+  </nav>
+  <p class="aide"><span>Glisse pour tourner, touche un objet pour l’ouvrir. L’écran montre les trams en direct.</span></p>
+  <aside id="panneau" aria-label="Détails" hidden>
+    <button class="bouton clair" id="fermer">Fermer</button>
+    <div id="contenu"></div>
+  </aside>
+  <div class="secours">
+    <h2>La 3D ne démarre pas ici</h2>
+    <p>Ce navigateur bloque WebGL. Tout le contenu est dans la version simple.</p>
+    <a class="bouton" href="%BASE_URL%">Ouvrir la version simple</a>
+  </div>
+  <noscript><p>Le bureau a besoin de JavaScript. <a href="%BASE_URL%">Ouvrir la version simple</a></p></noscript>
+</body>
+</html>
