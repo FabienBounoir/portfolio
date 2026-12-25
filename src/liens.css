@@ -1,0 +1,55 @@
+/* La page de liens, dans l'esprit de Bento : le profil à gauche, des tuiles à droite. */
+.bento { --cote: calc((min(100vw, 30rem) - 2.5rem - var(--ecart)) / 2); --ecart: 1rem; --bord: light-dark(#0000001a, #ffffff26); --tuile: light-dark(#fff, #17244f); background: light-dark(#fbfbfb, #0d1735); }
+.bento main { display: grid; justify-content: center; gap: 2.5rem; padding: 2.5rem 1.25rem 6rem; }
+.profil { display: grid; gap: 0.9rem; align-content: start; max-width: 27.5rem; }
+.profil > img { width: 7.5rem; height: 7.5rem; border-radius: 50%; background: #9db8ff; padding: 0.6rem 0.6rem 0; object-fit: cover; }
+.profil h1 { font-size: clamp(2.2rem, 4vw, 2.9rem); letter-spacing: -0.035em; }
+.profil p { color: var(--doux); }
+.profil .bouton, #qr .bouton { border-radius: 99rem; }
+#copie { min-height: 1.6em; overflow-wrap: anywhere; }
+#qr { margin: auto; border: 0; border-radius: 2rem; padding: 2rem; background: #fff; color: #10204a; text-align: center; box-shadow: 0 1.5rem 4rem #0004; }
+#qr::backdrop { background: #0d1735b3; }
+#qr img { width: min(20rem, 70vw); height: auto; margin: auto; }
+#qr p { margin: 0.5rem 0 1.25rem; color: inherit; }
+#qr .bouton { background: #10204a; border-color: #10204a; color: #fff; }
+
+.grille { display: grid; grid-template-columns: repeat(2, var(--cote)); gap: var(--ecart); }
+.grille h2 { grid-column: 1 / -1; font-size: 1.35rem; align-self: end; margin-top: 1.25rem; }
+.tuile {
+  --c: #10204a; position: relative; overflow: hidden; margin: 0; min-height: var(--cote); display: flex; flex-direction: column; align-items: start; padding: 1rem; border: 1px solid var(--bord); border-radius: 1.5rem;
+  background: var(--tuile); color: var(--encre); text-align: left; text-decoration: none; font-size: 1rem; line-height: 1.3; cursor: pointer; box-shadow: 0 2px 4px #0000000a; transition: background 0.2s, scale 0.2s;
+}
+.tuile:hover { background: color-mix(in srgb, var(--c) 7%, var(--tuile)); }
+.tuile:active { scale: 0.97; }
+.tuile:focus-visible { border-radius: 1.5rem; }
+.logo { display: grid; place-items: center; width: 2.6rem; height: 2.6rem; margin-bottom: 0.6rem; border-radius: 0.7rem; background: var(--c); box-shadow: inset 0 0 0 1px #ffffff26; }
+.logo svg { width: 1.4rem; fill: #fff; }
+.sous { color: var(--doux); font-size: 0.9rem; margin-bottom: 0.5rem; }
+.pilule { margin-top: auto; white-space: nowrap; padding: 0.4rem 0.85rem 0.3rem; border-radius: 99rem; background: var(--c); color: #fff; font-size: 0.85rem; font-weight: 700; }
+.grande { grid-area: span 2 / span 2; min-height: calc(2 * var(--cote) + var(--ecart)); }
+.large { grid-column: span 2; }
+.haute { grid-row: span 2; }
+.large:not(.image) { background: linear-gradient(110deg, var(--tuile) 25%, light-dark(#fbd5e6, #6b2350) 70%, light-dark(#ffdcb8, #7a4316)); }
+.image { padding: 0; }
+.image > :is(img, canvas) { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: scale 0.4s; }
+.image:hover > img { scale: 1.03; }
+.image.haute > img { object-position: top; }
+.image.large > img { object-position: 50% 22%; }
+.image > canvas { inset: 2.6rem 0 auto; height: calc(100% - 5.2rem); }
+.image:has(.ile-jour) { background: #cfe3f3; } .nuit .image:has(.ile-nuit) { background: #13204a; }
+.image:has(.ile-jour) > img { object-fit: contain; }
+.legende { position: absolute; left: 0.75rem; bottom: 0.75rem; max-width: calc(100% - 1.5rem); padding: 0.4rem 0.75rem 0.3rem; border-radius: 0.8rem; background: #fffffff0; color: #10204a; font-size: 0.9rem; font-weight: 700; box-shadow: 0 1px 3px #0003; }
+.legende.bas { bottom: auto; top: 0.75rem; font-weight: 500; }
+
+@media (min-width: 860px) {
+  .bento { --cote: 11rem; --ecart: 1.5rem; }
+  .bento main { padding-top: 4rem; }
+  .grille { grid-template-columns: repeat(4, var(--cote)); }
+  .tuile { padding: 1.25rem; } .image { padding: 0; }
+}
+@media (min-width: 1200px) {
+  .bento main { grid-template-columns: minmax(18rem, 24rem) auto; gap: 5rem; }
+  .profil { position: sticky; top: 4rem; align-self: start; }
+  .profil > img { width: 11.5rem; height: 11.5rem; padding: 1rem 1rem 0; }
+}
+@media (prefers-reduced-motion: reduce) { .tuile, .image > img { transition: none; } }
