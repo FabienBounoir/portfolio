@@ -8,7 +8,8 @@ test('chaque page a un titre, une description, une adresse officielle et des don
   for (const f of output.filter((f) => f.fileName.endsWith('.html'))) {
     const html = String(f.source), un = (re) => { const m = [...html.matchAll(re)]; assert.equal(m.length, 1, `${f.fileName} : ${re}`); return m[0][1]; };
     un(/<h1[^>]*>(.*?)<\/h1>/gs);
-    if (f.fileName === '404.html') { assert.match(html, /content="noindex"/); assert.doesNotMatch(plan, /404/); continue; }
+    if (/^(404|liens)/.test(f.fileName)) { assert.match(html, /content="noindex"/); assert.doesNotMatch(plan, /404|liens/); continue; }
+    if (!f.fileName.startsWith('moi')) assert.doesNotMatch(html, /instagram|twitch\.tv|youtube|x\.com\/|discord\.gg|\/liens\//i, `${f.fileName} : réseaux perso`);
     assert.doesNotMatch(html, /noindex/);
     const titre = un(/<title>(.*?)<\/title>/g), desc = un(/name="description" content="(.*?)"/g), url = un(/rel="canonical" href="(.*?)"/g);
     assert.ok(titre.length <= 65 && desc.length >= 100 && desc.length <= 165, `${f.fileName} : longueurs ${titre.length} et ${desc.length}`);
