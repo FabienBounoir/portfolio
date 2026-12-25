@@ -23,6 +23,7 @@ Un push sur `main` construit et publie le site (branche `gh-pages`).
 | `src/repetitions.js` | Compteur de Muscouns, porté du Swift |
 | `src/atelier.js` | Simulation de LiftMaster |
 | `src/morceaux/` | Haut, bas et `<head>` communs |
+| `vite.config.js` | Aussi le référencement : adresse officielle, aperçu de partage, données structurées et `sitemap.xml`. Une nouvelle page s'ajoute à `PAGES` |
 
 Les images de `public/img/` tirées de la scène se refont avec `node outils/rendre.mjs`, serveur de développement lancé.
 

@@ -2,11 +2,10 @@
 <html lang="fr">
 <head>
   <!-- tete -->
-  <title>LiftMaster : un atelier qui se connecte tout seul | Fabien Bounoir</title>
-  <meta name="description" content="LiftMaster affiche les ponts de levage d’un garage en direct. Les appareils se trouvent seuls sur le réseau local et repartent après une panne.">
-  <meta property="og:title" content="LiftMaster, par Fabien Bounoir">
-  <meta property="og:url" content="https://fabienbounoir.github.io/portfolio/projets/liftmaster/">
+  <title>LiftMaster : les ponts de levage d’un garage en direct</title>
+  <meta name="description" content="LiftMaster affiche les ponts de levage d’un garage en direct sur Raspberry Pi. Les appareils se trouvent seuls sur le réseau local et repartent après une panne.">
   <script type="module" src="/src/atelier.js"></script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "SoftwareApplication", "name": "LiftMaster", "applicationCategory": "BusinessApplication", "description": "LiftMaster affiche les ponts de levage d’un garage en direct sur Raspberry Pi. Les appareils se trouvent seuls sur le réseau local et repartent après une panne.", "author": {"@id": "https://fabienbounoir.github.io/portfolio/#moi"}}</script>
 </head>
 <body class="page" data-etape="liftmaster">
   <!-- entete -->
@@ -38,7 +37,7 @@
           <div class="pont"><strong>Pont 2</strong><span></span></div>
           <div class="pont"><strong>Pont 3</strong><span></span></div>
         </div>
-        <ul id="journal" role="log" aria-label="Journal de l’atelier"></ul>
+        <ul id="journal" aria-live="polite" aria-label="Journal de l’atelier"></ul>
       </div>
     </section>
 
