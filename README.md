@@ -14,7 +14,7 @@ Un push sur `main` construit et publie le site (branche `gh-pages`).
 | Chemin | Rôle |
 |---|---|
 | `index.html`, `src/accueil.js` | L'accueil. Images fixes par défaut ; sur un ordinateur capable, `src/voyage.js` les remplace par la scène, où la caméra suit le défilement |
-| `projets/`, `parcours/` | Pages simples, sans 3D. Tous les textes sont ici et dans l'accueil, et seulement ici |
+| `projets/`, `parcours/`, `moi/` | Pages simples, sans 3D. Tous les textes sont ici et dans l'accueil, et seulement ici |
 | `bureau/`, `src/bureau.js` | Le bureau 3D à explorer. Ses panneaux lisent les pages simples (`data-panneau`, `.propos`) |
 | `src/theatre.js` | Le rendu commun aux deux : qualité selon la machine, jour et nuit, clics |
 | `src/scene/` | La scène, modelée en code avec Three.js : décor, matières, objets animés, et Milo. Aucun modèle ni texture importés |

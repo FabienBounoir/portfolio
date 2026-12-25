@@ -19,6 +19,7 @@ html:not(.nuit) .ile-nuit, .nuit .ile-jour { display: none; }
 :root :is([data-plan='muscouns'], [data-etape='muscouns']) { --amb: #1a1a1c; --sur: #f6f2ea; --fort: #dcc08a; --surfort: #1a1a1c; }
 :root :is([data-plan='liftmaster'], [data-etape='liftmaster']) { --amb: #f3c12f; --sur: #1b1608; --fort: #1b1608; --surfort: #f3c12f; }
 :root :is([data-plan='autres'], [data-etape='autres']) { --amb: #24505f; --sur: #f3f8f8; --fort: #f3f8f8; --surfort: #17343f; }
+:root [data-etape='moi'] { --amb: #13204a; --sur: #f1f5fb; --fort: #ffb300; --surfort: #17120a; }
 :root :is([data-plan='contact'], [data-etape='contact']) { --amb: #0a5cab; --sur: #fff; --fort: #fff; --surfort: #07437d; }
 .accueil { background: var(--amb); color: var(--sur); transition: background 0.7s, color 0.4s; }
 .accueil .entete { position: fixed; inset: 0 0 auto; z-index: 5; width: auto; padding-inline: 2.5rem; color: var(--sur); pointer-events: none; padding-bottom: 2.5rem; background: linear-gradient(color-mix(in srgb, var(--amb) 88%, transparent) 40%, transparent); }
@@ -130,6 +131,24 @@ html:not(.nuit) .ile-nuit, .nuit .ile-jour { display: none; }
 #courbe { width: 100%; height: 13rem; }
 .verdict { font-size: 1.5rem; font-weight: 800; min-height: 2.4rem; }
 
+/* moi */
+.gouts { list-style: none; padding: 0; width: 100%; display: grid; gap: 2.5rem 4rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 26rem), 1fr)); margin-top: 1rem; }
+.gouts h3 { font-size: clamp(1.6rem, 2.6vw, 2.2rem); font-weight: 900; letter-spacing: -0.03em; margin-bottom: 0.4rem; }
+.bandeau { --bord: max(1.25rem, (100vw - 74rem) / 2); margin-inline: calc(50% - 50vw); padding: 5rem var(--bord); background: #a94a12; color: #fff; }
+.bandeau.bandeau { display: block; }
+.bandeau .duo { display: grid; gap: 2.5rem 4rem; align-items: center; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); }
+.bandeau .texte { display: grid; gap: 1.2rem; justify-items: start; }
+.bandeau .bouton { background: #fff; border-color: #fff; color: #7a3208; }
+.bandeau .bouton.clair { background: none; color: #fff; }
+.photos { margin: 0; position: relative; padding: 0 14% 9% 0; }
+.photos img { width: 100%; height: auto; border-radius: 1rem; }
+.photos img + img { position: absolute; right: 0; bottom: 0; width: 38%; border: 0.5rem solid #a94a12; border-radius: 1.4rem; }
+.ouns { max-width: none; display: flex; flex-wrap: wrap; gap: 0 0.45em; font-size: clamp(2.4rem, 7vw, 6rem); font-weight: 900; line-height: 1.05; letter-spacing: -0.045em; }
+.ouns span:nth-child(5n + 1) { color: var(--l1); }
+.ouns span:nth-child(5n + 2) { color: light-dark(#8a6a24, #dcc08a); }
+.ouns span:nth-child(5n + 3) { color: light-dark(#c25f00, #ef7d00); }
+.ouns span:nth-child(5n + 4) { color: var(--l5); }
+
 /* atelier */
 .atelier { display: grid; gap: 1.25rem; grid-template-columns: repeat(3, 1fr); }
 .atelier > * { border-radius: 0.75rem; padding: 0.9rem 1.1rem 0.8rem; background: var(--fond); display: grid; gap: 0.15rem; align-content: start; }
@@ -161,6 +180,8 @@ html:not(.nuit) .ile-nuit, .nuit .ile-jour { display: none; }
 @media (max-width: 999px) {
   .plan { display: none; }
   .accueil .entete { position: absolute; padding-inline: 1.25rem; }
+  .bandeau { padding-block: 3rem; }
+  .bandeau .duo { grid-template-columns: 1fr; }
   .etape { grid-template-columns: 1fr; min-height: 0; padding: 0; align-items: start; }
   .etape .propos { padding: 3rem 1.25rem 1.5rem; }
   #debut .propos { padding-top: 7.5rem; }
@@ -168,11 +189,11 @@ html:not(.nuit) .ile-nuit, .nuit .ile-jour { display: none; }
   #debut .decor { aspect-ratio: 7 / 6; translate: none; scale: 1.05; }
   .page .intro.duo { grid-template-columns: 1fr; padding-bottom: 2.5rem; }
   .page .intro.duo:has(.decor) { min-height: 0; }
-  .page .intro > .decor { position: static; width: 100vw; height: auto; aspect-ratio: 1.15; margin: 0 calc(-1 * var(--bord)) -2.5rem; mask-image: linear-gradient(#0000, #000 25%); }
+  .page .intro > .decor { position: static; width: 100vw; max-width: none; height: auto; aspect-ratio: 1.15; margin: 0 calc(-1 * var(--bord)) -2.5rem; mask-image: linear-gradient(#0000, #000 25%); }
 }
 @media (max-width: 820px) {
   body { font-size: 1.0625rem; }
-  .entete { gap: 0 1.25rem; }
+  .entete { gap: 0 1rem; font-size: 1rem; }
   .entete .nom { width: 100%; }
   .duo { grid-template-columns: 1fr; }
   .atelier { grid-template-columns: 1fr; }
@@ -182,6 +203,7 @@ html:not(.nuit) .ile-nuit, .nuit .ile-jour { display: none; }
   .atelier .pont { min-height: 0; }
 }
 @view-transition { navigation: auto; }
+@media (max-width: 370px) { .entete { gap: 0 0.65rem; font-size: 0.88rem; } }
 @page { margin: 14mm; }
 @media print {
   :root { color-scheme: light; }

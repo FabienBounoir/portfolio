@@ -7,7 +7,7 @@ export default defineConfig({
   base: '/portfolio/',
   build: {
     rolldownOptions: {
-      input: ['index.html', 'bureau/index.html', 'parcours/index.html', 'projets/tamtrambus/index.html', 'projets/muscouns/index.html', 'projets/liftmaster/index.html', '404.html'].map(page),
+      input: ['index.html', 'bureau/index.html', 'moi/index.html', 'parcours/index.html', 'projets/tamtrambus/index.html', 'projets/muscouns/index.html', 'projets/liftmaster/index.html', '404.html'].map(page),
     },
   },
   plugins: [

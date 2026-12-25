@@ -10,6 +10,7 @@ const base = `http://localhost:${process.argv[2] ?? 5173}/portfolio/outils/`, tm
 const VUES = {
   'ile-jour': 'plan=14.6,10.6,17,0.1,0.35,-0.6&milo=tapis&fov=30', 'ile-nuit': 'plan=14.6,10.6,17,0.1,0.35,-0.6&milo=tapis&fov=30&nuit=1',
   tamtrambus: 'plan=0,2.2,2.6,-1.15,1.5,-2.2&milo=tamtrambus&fov=34&nuit=1', muscouns: 'plan=1.85,2.4,0.62,1.72,0.8,-1.2&milo=muscouns&fov=58&nuit=0.55',
+  moi: 'plan=1.9,2.1,4.6,-1.5,0.85,-0.3&milo=tapis&fov=32&nuit=0.8',
   liftmaster: 'plan=4.7,2.7,7.2,1.6,0.75,1.3&milo=liftmaster&fov=30', autres: 'plan=1.7,2.3,3.2,-3.2,1.35,0.85&milo=projets&fov=34&nuit=0.35', contact: 'plan=-0.6,1.25,4.6,-1.95,0.62,2.02&milo=panier&fov=30&nuit=0.7',
 };
 const webp = (de, vers, l) => execFileSync('ffmpeg', ['-v', 'error', '-y', '-i', de, '-vf', `scale=${l}:-2:flags=lanczos`, '-c:v', 'libwebp', '-quality', '84', join(img, vers)]);

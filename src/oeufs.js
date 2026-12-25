@@ -112,6 +112,6 @@ addEventListener('keydown', (e) => {
   tape = (tape + e.key.toLowerCase()).slice(-4);
   if (tape === 'milo') traverser();
 });
-document.querySelector('.patte')?.addEventListener('click', traverser);
+for (const b of document.querySelectorAll('.patte, #appeler')) b.addEventListener('click', traverser);
 peindre();
 console.log('%cMiaou.', 'font-size:28px;font-weight:800;color:#c9782f', '\nTu lis la console, on va bien s’entendre. Le code : https://github.com/FabienBounoir/portfolio\nPsst : tape « milo » dans la page.');
