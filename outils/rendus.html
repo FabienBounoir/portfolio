@@ -1,0 +1,13 @@
+<!-- Rendus de la scène. ?plan=x,y,z,cx,cy,cz&nuit=0&t=20&milo=panier&fov=28 -->
+<body style="margin:0;background:#cfe3f3"><canvas style="width:100vw;height:100vh;display:block"></canvas>
+<style>.carnet-bouton{display:none}</style><script type="module">
+import '@fontsource-variable/overpass'; import { creerTheatre } from '/src/theatre.js';
+const q = new URLSearchParams(location.search), n = (k, d) => (q.get(k) ?? d).split(',').map(Number);
+const t0 = performance.now(), th = await creerTheatre(document.querySelector('canvas')), ms = performance.now() - t0;
+if (q.get('fond')) document.body.style.background = q.get('fond');
+const [x, y, z, a, b, c] = n('plan', '11,8.95,13,0,0.6,-0.3'); th.camera.fov = n('fov', '28')[0]; th.camera.position.set(x, y, z); th.camera.lookAt(a, b, c); th.taille();
+th.etat.nuit = th.etat.vue = n('nuit', '0')[0]; th.monde.nuit(th.etat.vue);
+if (q.get('milo')) { th.monde.vie.poser(q.get('milo')); th.monde.vie.suivre(q.get('milo')); }
+th.jouer(); await new Promise((r) => setTimeout(r, +q.get('attente') || 1800)); th.pauser(); th.figer(n('t', '20')[0]); const i = th.rendu.info.render; 
+document.title = `ok ${Math.round(ms)} ms, ${i.calls} appels, ${i.triangles} triangles`; window.th = th;
+</script>

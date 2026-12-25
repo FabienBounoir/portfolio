@@ -14,6 +14,7 @@ canvas { position: fixed; inset: 0; width: 100%; height: 100%; touch-action: non
 .aide { position: fixed; left: 0; right: 0; bottom: 1.2rem; text-align: center; max-width: none; font-size: 1rem; padding-inline: 1rem; pointer-events: none; transition: opacity 0.3s; }
 .aide span { display: inline-block; padding: 0.5rem 1rem 0.38rem; border-radius: 0.45rem; background: light-dark(#cfe3f3d9, #13204ad9); }
 .ouvert .aide, .touche .aide { opacity: 0; }
+.ouvert .carnet-bouton { opacity: 0; pointer-events: none; }
 
 #lieux { list-style: none; padding: 0; transition: opacity 0.25s; }
 .pret #lieux a { position: fixed; left: 0; top: 0; }
@@ -28,7 +29,7 @@ body:not(.pret) #lieux { visibility: hidden; }
 #fermer { position: sticky; top: 0; margin: 0 0 0.75rem auto; display: flex; min-height: 2.75rem; padding: 0.4rem 1rem 0.3rem; font-size: 1rem; }
 #contenu { display: grid; gap: 1.4rem; justify-items: start; }
 #contenu :is(h1, h2) { font-size: 2.2rem; }
-#contenu [data-panneau], #contenu > section, #contenu .pile { display: grid; gap: 1.1rem; justify-items: start; }
+#contenu [data-panneau], #contenu > section, #contenu > .propos { display: grid; gap: 1.1rem; justify-items: start; }
 #contenu .accroche { font-size: 1.2rem; line-height: 1.45; font-weight: 500; }
 #contenu .autres, #contenu .trajet { list-style: none; padding: 0; display: grid; gap: 1.3rem; }
 #contenu .discret, #contenu .quand { color: var(--doux); font-size: 1rem; }
@@ -44,7 +45,9 @@ body:not(.pret) #lieux { visibility: hidden; }
   /* pas la place de poser les étiquettes sur les objets : une rangée de boutons en bas */
   #lieux { position: fixed; z-index: 1; inset: auto 0 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 0.5rem; padding: 1rem 1rem calc(1.25rem + env(safe-area-inset-bottom)); }
   .pret #lieux a { position: static; transform: none !important; padding: 0.75rem 0.9rem 0.6rem; }
-  .aide { bottom: auto; top: 7.2rem; }
+  .aide { bottom: auto; top: 10.4rem; }
+  .bureau .carnet-bouton { bottom: auto; top: 6.8rem; left: auto; right: 1rem; }
+  .bureau .bulle { bottom: 11rem; }
   #panneau { top: auto; left: 0; width: auto; height: 60dvh; padding: 0.9rem 1.25rem 2rem; border-radius: 1.1rem 1.1rem 0 0; }
   @keyframes entrer { from { transform: translateY(100%); } }
 }

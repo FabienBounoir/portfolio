@@ -1,4 +1,5 @@
 import './pages.css';
+import './oeufs.js';
 import { compter, simuler, HZ } from './repetitions.js';
 
 const $ = (s) => document.querySelector(s);

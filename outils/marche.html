@@ -1,0 +1,10 @@
+<!-- Bande de 8 images : Milo de profil, en train de marcher (public/img/milo-marche.webp). -->
+<body style="margin:0;background:transparent"><script type="module">
+import * as THREE from 'three'; import { creerMilo } from '/src/scene/milo.js';
+const m=creerMilo(), r=new THREE.WebGLRenderer({antialias:true,alpha:true,preserveDrawingBuffer:true}); r.setSize(1920,200); r.setPixelRatio(1); r.toneMapping=THREE.NeutralToneMapping; document.body.append(r.domElement);
+const s=new THREE.Scene(), l=new THREE.DirectionalLight('#fff3df',2.8); l.position.set(1.2,3,1.4); s.add(l,new THREE.HemisphereLight('#eef5ff','#cdb79c',1.9),m.objet);
+m.objet.rotation.y=Math.PI/2; const h=.68,w=h*1.2,c=new THREE.OrthographicCamera(-w/2,w/2,h-.02,-.02,.1,10); c.position.set(-.04,0,4); r.setScissorTest(true);
+const V=.45, cycle=2*Math.PI/(3+V*13); for(let i=0;i<60;i++) m.animer(0,cycle/8,{pose:'debout',vitesse:V});
+for(let i=0;i<8;i++){ m.animer(0,cycle/8,{pose:'debout',vitesse:V}); r.setViewport(i*240,0,240,200); r.setScissor(i*240,0,240,200); r.render(s,c); }
+document.title='ok';
+</script>

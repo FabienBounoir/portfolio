@@ -8,10 +8,10 @@
   <meta property="og:url" content="https://fabienbounoir.github.io/portfolio/projets/tamtrambus/">
   <script type="module" src="/src/accueil.js"></script>
 </head>
-<body>
+<body class="page" data-etape="tamtrambus">
   <!-- entete -->
   <main id="corps" class="corps projet">
-    <section class="intro">
+    <section class="intro duo">
       <div data-panneau>
         <h1>TamTramBus</h1>
         <p class="accroche">Les trams et les bus de Montpellier en temps réel, à partir des données ouvertes de la métropole. Une app iPhone, une carte 3D sur le web et un module pour mon miroir connecté.</p>
@@ -22,8 +22,8 @@
           <a class="bouton clair" href="https://apps.apple.com/app/id6842184258">Voir sur l’App Store</a>
         </div>
       </div>
-      <div class="grand">
-        <div class="visuel nuit"><canvas id="reseau" role="img" aria-label="Carte en direct des trams de Montpellier"></canvas></div>
+      <div class="carte">
+        <div><canvas id="reseau" role="img" aria-label="Carte en direct des trams de Montpellier"></canvas></div>
         <p class="releve discret" id="releve">Lecture des positions…</p>
         <p class="discret">Les gros points sont les trams et le bustram, les petits les bus. Les positions viennent de mon serveur, toutes les 20 secondes.</p>
       </div>

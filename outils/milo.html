@@ -1,0 +1,11 @@
+<!-- Planche de Milo : toutes ses poses, sous plusieurs angles. npm run dev, puis /portfolio/outils/milo.html -->
+<body style="margin:0"><script type="module">
+import * as THREE from 'three'; import { creerMilo } from '/src/scene/milo.js';
+const t0=performance.now(), m=creerMilo(), ms=performance.now()-t0; const r=new THREE.WebGLRenderer({antialias:true}); r.setSize(innerWidth,innerHeight); r.shadowMap.enabled=true; r.toneMapping=THREE.NeutralToneMapping; document.body.append(r.domElement);
+const s=new THREE.Scene(); s.background=new THREE.Color('#dfe6ec'); const l=new THREE.DirectionalLight('#fff3df',2.8); l.position.set(1.5,3,2.2); l.castShadow=true; Object.assign(l.shadow.camera,{left:-1,right:1,top:1,bottom:-1}); l.shadow.mapSize.set(2048,2048); l.shadow.normalBias=.01; s.add(l,new THREE.HemisphereLight('#eef5ff','#cdb79c',1.9));
+const sol=new THREE.Mesh(new THREE.PlaneGeometry(9,9).rotateX(-Math.PI/2),new THREE.MeshStandardMaterial({color:'#e9e4da'})); sol.receiveShadow=true; s.add(sol,m.objet);
+const cas=[['debout',0,[1.5,.65,1.05]],['debout',.5,[1.85,.45,-.05]],['assis',0,[.75,.6,1.35]],['assis',0,[1.6,.4,-.05]],['couche',0,[.8,.65,1.35]],['couche',0,[1.7,.5,-.05]],['dort',0,[.5,1.35,1.05]],['tete',0,[.16,.52,1.25]]];
+const W=innerWidth/4,H=innerHeight/2; r.setScissorTest(true);
+cas.forEach(([p,v,c],i)=>{const tete=p==='tete'; m.animer(1,0,{pose:tete?'debout':p,vitesse:0,sec:true}); if(v)for(let k=0;k<20;k++)m.animer(1,.03,{pose:p,vitesse:v}); const cam=new THREE.PerspectiveCamera(tete?20:32,W/H,.05,20); cam.position.set(...c); cam.lookAt(0,tete?.46:.24,tete?.25:-.05); const a=[i%4*W,i<4?H:0,W,H]; r.setViewport(...a); r.setScissor(...a); r.render(s,cam);});
+document.title='ok '+Math.round(ms)+' ms, '+m.sommets+' sommets';
+</script>

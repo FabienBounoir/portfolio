@@ -8,16 +8,17 @@
   <meta property="og:url" content="https://fabienbounoir.github.io/portfolio/projets/liftmaster/">
   <script type="module" src="/src/atelier.js"></script>
 </head>
-<body>
+<body class="page" data-etape="liftmaster">
   <!-- entete -->
   <main id="corps" class="corps projet">
-    <section class="intro">
+    <section class="intro duo">
       <div data-panneau>
         <h1>LiftMaster</h1>
         <p class="accroche">Les ponts de levage d’un garage de pneus, affichés en direct sur la télé de l’atelier et pilotés depuis l’accueil.</p>
         <p>Un Raspberry Pi garde l’état des ponts et la file d’attente. La télé, le PC et la tablette le trouvent seuls sur le réseau local, sans adresse à taper, puis restent synchronisés par WebSocket.</p>
         <p>Dans un garage, personne ne redémarre un serveur. Tout est donc pensé pour repartir seul après une coupure de courant.</p>
       </div>
+      <img class="decor" src="/img/liftmaster-1400.webp" srcset="/img/liftmaster-800.webp 800w, /img/liftmaster-1400.webp 1400w" sizes="(max-width: 999px) 100vw, 55vw" width="1400" height="1200" alt="Une voiture bleue sur un pont de levage orange, à côté de l’écran des ponts.">
     </section>
 
     <section>

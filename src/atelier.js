@@ -1,4 +1,5 @@
 import './pages.css';
+import './oeufs.js';
 
 const $ = (s) => document.querySelector(s), $$ = (s) => [...document.querySelectorAll(s)];
 const attendre = (s) => new Promise((r) => setTimeout(r, s * 1000));

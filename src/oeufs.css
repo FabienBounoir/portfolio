@@ -1,0 +1,20 @@
+.carnet-bouton { position: fixed; z-index: 4; left: max(1.1rem, env(safe-area-inset-left)); bottom: max(1.1rem, env(safe-area-inset-bottom)); min-height: 2.75rem; padding: 0.45rem 0.95rem 0.35rem; border: 0; border-radius: 0.5rem; background: #ffb300; color: #17120a; font-weight: 800; font-size: 1rem; cursor: pointer; font-variant-numeric: tabular-nums; }
+.carnet-bouton:hover { background: #ffc94d; }
+.carnet-bouton[hidden] { display: none; }
+.bulle { position: fixed; z-index: 9; left: 50%; bottom: 5rem; width: max-content; max-width: min(30rem, 100vw - 2rem); padding: 0.8rem 1.2rem 0.7rem; border-radius: 0.6rem; background: #0c0b0a; color: #ffdf9e; font-size: 1.05rem; line-height: 1.4; translate: -50% 1rem; opacity: 0; pointer-events: none; transition: opacity 0.25s, translate 0.25s; }
+.bulle strong { color: #ffb300; }
+.bulle.vue { opacity: 1; translate: -50% 0; }
+.carnet { margin: auto; width: min(44rem, 100vw - 2rem); max-height: min(46rem, 100dvh - 2rem); overflow-y: auto; border: 0; border-radius: 1rem; padding: clamp(1.25rem, 4vw, 2.25rem); background: var(--fond); color: var(--encre); }
+.carnet[open] { display: grid; gap: 1.1rem; justify-items: start; }
+.carnet::backdrop { background: #0a1230b0; }
+.carnet h2 { font-size: 2rem; }
+.carnet ul { list-style: none; padding: 0; width: 100%; display: grid; gap: 0.9rem 2rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); }
+.carnet li { display: grid; align-content: start; gap: 0.1rem; padding-left: 2.1rem; position: relative; font-size: 1rem; line-height: 1.4; color: var(--doux); }
+.carnet li::before { content: ''; position: absolute; left: 0; top: 0.1rem; width: 1.3rem; height: 1.3rem; border: 0.28rem solid var(--trait); border-radius: 50%; }
+.carnet li.ok::before { border-color: #ffb300; background: #ffb300; }
+.carnet li.ok strong { color: var(--encre); }
+.traverse { position: fixed; z-index: 8; bottom: -6px; left: 0; width: 240px; height: 200px; background: url('/img/milo-marche.webp') 0 0 / 1920px 200px; pointer-events: none; animation: pas 0.72s steps(8) infinite, traverser 8s linear forwards; }
+@keyframes pas { to { background-position-x: -1920px; } }
+@keyframes traverser { from { transform: translateX(-260px); } to { transform: translateX(calc(100vw + 20px)); } }
+@media (prefers-reduced-motion: reduce) { .traverse { animation: traverser 4s steps(1, start) forwards; } .bulle { transition: none; } @keyframes traverser { from { transform: translateX(40vw); } to { transform: translateX(40.1vw); } } }
+@media print { .carnet-bouton, .bulle, .traverse { display: none; } }

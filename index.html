@@ -10,68 +10,68 @@
   <link rel="canonical" href="https://fabienbounoir.github.io/portfolio/">
   <script type="module" src="/src/accueil.js"></script>
 </head>
-<body>
-  <div class="ciel">
-    <!-- entete -->
-    <div class="heros">
-      <div class="texte">
+<body class="accueil">
+  <!-- entete -->
+  <div id="scene" aria-hidden="true"></div>
+  <nav class="plan" aria-label="Sections de la page">
+    <a href="#debut">Accueil</a><a href="#projets">TamTramBus</a><a href="#muscouns">Muscouns</a><a href="#liftmaster">LiftMaster</a><a href="#autres">Autres projets</a><a href="#contact">Contact</a>
+    <span class="wagon"></span>
+  </nav>
+
+  <main id="corps">
+    <section class="etape" id="debut" data-plan="debut">
+      <div class="propos">
         <h1>Je branche du code sur le monde réel</h1>
-        <p>Des trams, des poignets, des ponts de levage. Je suis Fabien, développeur full stack et mobile à Montpellier.</p>
+        <p class="accroche">Des trams, des poignets, des ponts de levage. Je suis Fabien, développeur full stack et mobile à Montpellier.</p>
         <div class="actions">
-          <a class="bouton" href="%BASE_URL%bureau/">Entrer dans le bureau 3D</a>
-          <a class="bouton clair" href="#projets">Voir les projets</a>
+          <a class="bouton" href="#contact">Me contacter</a>
+          <a class="bouton clair" href="%BASE_URL%parcours/">Mon parcours</a>
+          <a class="bouton clair" href="%BASE_URL%bureau/">Fouiller le bureau 3D</a>
         </div>
+        <figure class="afficheur">
+          <canvas id="led" role="img" aria-label="Prochains trams à Comédie"></canvas>
+          <figcaption>Les vrais prochains trams à Comédie, servis par mon API.</figcaption>
+        </figure>
       </div>
-      <picture>
-        <source media="(prefers-color-scheme: dark)" srcset="/img/bureau-nuit-900.webp 900w, /img/bureau-nuit-1800.webp 1800w" sizes="(max-width: 820px) 100vw, 58vw">
-        <img src="/img/bureau-jour-1800.webp" srcset="/img/bureau-jour-900.webp 900w, /img/bureau-jour-1800.webp 1800w" sizes="(max-width: 820px) 100vw, 58vw" width="1800" height="1440" fetchpriority="high" alt="Maquette 3D de mon bureau : un écran avec la carte des trams, un rack de musculation, une voiture sur un pont de levage, mon chat, et un tram bleu qui fait le tour de la pièce.">
-      </picture>
-    </div>
-  </div>
-
-  <main id="corps" class="corps ligne">
-    <section id="projets">
-      <div class="duo">
-        <div class="texte">
-          <h2><a href="%BASE_URL%projets/tamtrambus/">TamTramBus</a></h2>
-          <p class="accroche">Les trams et les bus de Montpellier en temps réel, à partir des données ouvertes de TaM.</p>
-          <p>Un véhicule ne donne sa position qu’une fois par minute environ. Le reste du temps, l’app doit deviner où il est. J’ai enregistré mes propres trajets pour mesurer l’erreur, puis la réduire.</p>
-          <a class="bouton clair" href="%BASE_URL%projets/tamtrambus/">Voir comment ça marche</a>
-        </div>
-        <div>
-          <div class="visuel nuit"><canvas id="reseau" role="img" aria-label="Carte en direct des trams de Montpellier"></canvas></div>
-          <p class="releve discret" id="releve" aria-live="off">Lecture des positions…</p>
-        </div>
-      </div>
+      <img class="decor ile-jour" src="/img/ile-jour-1400.webp" srcset="/img/ile-jour-800.webp 800w, /img/ile-jour-1400.webp 1400w" sizes="(max-width: 999px) 100vw, 62vw" width="1400" height="1200" loading="lazy" alt="Maquette 3D : mon bureau, une salle de sport, un pont de levage et mon chat Milo, entourés par la ligne de tram et l’aqueduc de Montpellier.">
+      <img class="decor ile-nuit" src="/img/ile-nuit-1400.webp" srcset="/img/ile-nuit-800.webp 800w, /img/ile-nuit-1400.webp 1400w" sizes="(max-width: 999px) 100vw, 62vw" width="1400" height="1200" loading="lazy" alt="Maquette 3D : mon bureau, une salle de sport, un pont de levage et mon chat Milo, entourés par la ligne de tram et l’aqueduc de Montpellier.">
     </section>
 
-    <section style="--c: var(--or)">
-      <div class="duo">
-        <div class="texte">
-          <h2><a href="%BASE_URL%projets/muscouns/">Muscouns</a></h2>
-          <p class="accroche">Une app de musculation pour iPhone et Apple Watch. La montre reconnaît l’exercice et compte les répétitions.</p>
-          <p>Le gyroscope et l’accéléromètre sont lus 50 fois par seconde. Le comptage se fait sur la montre, sans serveur et sans modèle à entraîner.</p>
-          <a class="bouton clair" href="%BASE_URL%projets/muscouns/">Essayer le compteur</a>
-        </div>
-        <div class="visuel tel"><img src="/img/muscouns-seance.webp" width="560" height="1217" loading="lazy" alt="Écran d’une séance dans Muscouns : squat à la barre, séries validées et disques à charger."></div>
+    <section class="etape" id="projets" data-plan="tamtrambus">
+      <div class="propos">
+        <h2><a href="%BASE_URL%projets/tamtrambus/">TamTramBus</a></h2>
+        <p class="accroche">Les trams et les bus de Montpellier en temps réel, à partir des données ouvertes de TaM.</p>
+        <p>Un véhicule ne donne sa position qu’une fois par minute environ. Le reste du temps, l’app doit deviner où il est. J’ai enregistré mes propres trajets pour mesurer l’erreur, puis la réduire.</p>
+        <p class="releve" id="releve" aria-live="off">Lecture des positions…</p>
+        <a class="bouton" href="%BASE_URL%projets/tamtrambus/">Voir comment ça marche</a>
       </div>
+      <img class="decor" src="/img/tamtrambus-1400.webp" srcset="/img/tamtrambus-800.webp 800w, /img/tamtrambus-1400.webp 1400w" sizes="(max-width: 999px) 100vw, 62vw" width="1400" height="1200" loading="lazy" alt="Mon écran avec la carte des trams en direct, la nuit. Milo surveille depuis son étagère.">
     </section>
 
-    <section style="--c: var(--l2)">
-      <div class="duo">
-        <div class="texte">
-          <h2><a href="%BASE_URL%projets/liftmaster/">LiftMaster</a></h2>
-          <p class="accroche">Les ponts de levage d’un garage de pneus, affichés en direct sur la télé de l’atelier.</p>
-          <p>Un Raspberry Pi, des écrans et des postes qui se trouvent tout seuls sur le réseau local. Si le courant saute, tout repart sans que personne n’y touche.</p>
-          <a class="bouton clair" href="%BASE_URL%projets/liftmaster/">Débrancher le serveur, pour voir</a>
-        </div>
-        <div class="visuel"><img src="/img/atelier.webp" width="1200" height="900" loading="lazy" alt="Maquette 3D de l’atelier : une voiture bleue levée sur un pont orange, à côté d’un écran qui montre l’état des trois ponts."></div>
+    <section class="etape" id="muscouns" data-plan="muscouns">
+      <div class="propos">
+        <h2><a href="%BASE_URL%projets/muscouns/">Muscouns</a></h2>
+        <p class="accroche">Une app de musculation pour iPhone et Apple Watch. La montre reconnaît l’exercice et compte les répétitions.</p>
+        <p>Le gyroscope et l’accéléromètre sont lus 50 fois par seconde. Le comptage se fait sur la montre, sans serveur et sans modèle à entraîner.</p>
+        <a class="bouton" href="%BASE_URL%projets/muscouns/">Essayer le compteur</a>
       </div>
+      <img class="decor" src="/img/muscouns-1400.webp" srcset="/img/muscouns-800.webp 800w, /img/muscouns-1400.webp 1400w" sizes="(max-width: 999px) 100vw, 62vw" width="1400" height="1200" loading="lazy" alt="Un rack de musculation, et une grande montre qui compte les répétitions de la barre.">
     </section>
 
-    <section id="autres" style="--c: var(--l5)">
-      <h2>Et aussi</h2>
-      <ul class="autres">
+    <section class="etape" id="liftmaster" data-plan="liftmaster">
+      <div class="propos">
+        <h2><a href="%BASE_URL%projets/liftmaster/">LiftMaster</a></h2>
+        <p class="accroche">Les ponts de levage d’un garage de pneus, affichés en direct sur la télé de l’atelier.</p>
+        <p>Un Raspberry Pi, des écrans et des postes qui se trouvent tout seuls sur le réseau local. Si le courant saute, tout repart sans que personne n’y touche.</p>
+        <a class="bouton" href="%BASE_URL%projets/liftmaster/">Débrancher le serveur, pour voir</a>
+      </div>
+      <img class="decor" src="/img/liftmaster-1400.webp" srcset="/img/liftmaster-800.webp 800w, /img/liftmaster-1400.webp 1400w" sizes="(max-width: 999px) 100vw, 62vw" width="1400" height="1200" loading="lazy" alt="Une voiture bleue sur un pont de levage orange, à côté de l’écran qui montre l’état des trois ponts.">
+    </section>
+
+    <section class="etape" id="autres" data-plan="autres">
+      <div class="propos">
+        <h2>Et aussi</h2>
+        <ul class="autres">
         <li><h3><a href="https://github.com/FabienBounoir/claude-touchbar">Claude Touch Bar</a></h3><p>Une app macOS en Swift qui montre l’état de mes sessions Claude Code dans la Touch Bar. Un appui ouvre le bon onglet du terminal.</p></li>
         <li><h3><a href="https://anotherpp.vercel.app/">Another Planning Poker</a></h3><p>Du planning poker en temps réel, en Svelte. Mon équipe chez Sopra Steria s’en est servie pour ses sprints.</p></li>
         <li><h3><a href="https://github.com/FabienBounoir/furbulous-litterbox-home-assistant">Furbulous pour Home Assistant</a></h3><p>La litière connectée de mon chat Milo, en temps réel dans la maison : présence, poids, visites et alertes.</p></li>
@@ -79,10 +79,12 @@
         <li><h3><a href="https://github.com/FabienBounoir/jingle-quest">Jingle Quest</a></h3><p>Un calendrier de l’Avent d’entreprise : une quête par jour, un classement en direct et la connexion de l’entreprise.</p></li>
         <li><h3><a href="https://bounsbot.com/">Bouns’Bot</a></h3><p>Un bot Discord multilingue et son site de configuration, commencés en 2021 pendant mes études.</p></li>
       </ul>
+      </div>
+      <img class="decor" src="/img/autres-1400.webp" srcset="/img/autres-800.webp 800w, /img/autres-1400.webp 1400w" sizes="(max-width: 999px) 100vw, 62vw" width="1400" height="1200" loading="lazy" alt="Une étagère avec le robot de Bouns’Bot et un cadeau. Milo est assis sur le fauteuil, dessous.">
     </section>
 
-    <section id="contact">
-      <div class="pile">
+    <section class="etape" id="contact" data-plan="contact">
+      <div class="propos">
         <h2>On en parle ?</h2>
         <p class="accroche">Je suis ouvert à un nouveau poste et aux missions freelance.</p>
         <p>Ce que j’aime le plus : une app mobile, des données en temps réel, ou du matériel à faire parler.</p>
@@ -92,6 +94,7 @@
           <a class="bouton clair" href="https://github.com/FabienBounoir">GitHub</a>
         </div>
       </div>
+      <img class="decor" src="/img/contact-1400.webp" srcset="/img/contact-800.webp 800w, /img/contact-1400.webp 1400w" sizes="(max-width: 999px) 100vw, 62vw" width="1400" height="1200" loading="lazy" alt="Mon chat Milo dans son panier.">
     </section>
   </main>
   <!-- pied -->

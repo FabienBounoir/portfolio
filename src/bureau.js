@@ -1,43 +1,27 @@
-import '@fontsource-variable/overpass';
 import './bureau.css';
-import * as THREE from 'three';
+import { calme, creerTheatre } from './theatre.js';
+import { LIEUX } from './scene/index.js';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
-import { creerScene, LIEUX } from './scene.js';
-import { suivre } from './reseau.js';
 
 const $ = (s) => document.querySelector(s);
-const calme = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const panneau = $('#panneau'), contenu = $('#contenu'), canvas = $('canvas');
 
-/* ---------- rendu ---------- */
-
-let rendu;
-try {
-  rendu = new THREE.WebGLRenderer({ canvas, antialias: true });
-} catch {
+const th = await creerTheatre(canvas).catch((e) => {
   document.body.classList.add('sans3d'); // la page affiche alors ses liens vers la version simple
-  throw new Error('WebGL indisponible');
-}
-rendu.shadowMap.enabled = true;
-rendu.toneMapping = THREE.NeutralToneMapping;
-
-const { scene, nuit, animer } = creerScene();
-const camera = new THREE.PerspectiveCamera(28, 1, 0.1, 110);
+  throw e;
+});
+const { THREE, camera, monde, etat } = th;
 const controles = new OrbitControls(camera, canvas);
-Object.assign(controles, { enableDamping: true, enablePan: false, minAzimuthAngle: 0.08, maxAzimuthAngle: Math.PI * 0.46, minPolarAngle: 0.5, maxPolarAngle: 1.42 });
+Object.assign(controles, { enableDamping: true, enablePan: false, minAzimuthAngle: -0.12, maxAzimuthAngle: Math.PI * 0.47, minPolarAngle: 0.45, maxPolarAngle: 1.44 });
 
-const ACCUEIL = { c: new THREE.Vector3(0, 0.45, 0), d: new THREE.Vector3(11, 8.5, 13).normalize() };
-let finesse = Math.min(devicePixelRatio, 2), etroit = false;
-
-/** Recul qui fait tenir toute la pièce, quel que soit le format de la fenêtre. */
-const recul = () => Math.max(18.5, 21.5 / Math.max(camera.aspect, 0.42));
+const ACCUEIL = { c: new THREE.Vector3(0, 0.55, -0.4), d: new THREE.Vector3(11, 8.6, 13).normalize() };
+let etroit = false;
+/** Recul qui fait tenir toute l'île, quel que soit le format de la fenêtre. */
+const recul = () => Math.max(23, 25 / Math.max(camera.aspect, 0.45));
 
 function cadrer() {
-  const L = innerWidth, H = innerHeight;
-  etroit = L < 820;
-  camera.aspect = L / H;
-  rendu.setPixelRatio(finesse);
-  rendu.setSize(L, H, false);
+  etroit = innerWidth < 820;
+  th.taille();
   decaler();
 }
 /** Panneau ouvert : le sujet se recentre dans la place qui reste. */
@@ -49,13 +33,15 @@ function decaler() {
 /* ---------- déplacements ---------- */
 
 let lieu = null, vol = null;
-function voler(cible, position) {
+function voler(cible, position, fov = 28) {
   if (calme) {
+    camera.fov = fov;
+    camera.updateProjectionMatrix();
     controles.target.copy(cible);
     camera.position.copy(position);
     return;
   }
-  vol = { t: 0, c0: controles.target.clone(), p0: camera.position.clone(), c1: cible, p1: position };
+  vol = { f0: camera.fov, f1: fov, t: 0, c0: controles.target.clone(), p0: camera.position.clone(), c1: cible, p1: position };
   controles.enabled = false;
 }
 const versAccueil = () => voler(ACCUEIL.c.clone(), ACCUEIL.c.clone().addScaledVector(ACCUEIL.d, recul()));
@@ -76,8 +62,11 @@ async function ouvrir(nom) {
   const lien = $(`[data-lieu="${nom}"]`), url = new URL(lien.href);
   lieu = nom;
   document.body.classList.add('ouvert');
-  const { c, d } = LIEUX[nom], cible = new THREE.Vector3(...c);
-  voler(cible, cible.clone().add(new THREE.Vector3(...d).multiplyScalar(etroit ? 1.7 : 1.25)));
+  document.body.dataset.lieu = nom;
+  const { c, d, f } = LIEUX[nom], cible = new THREE.Vector3(...c);
+  voler(cible, cible.clone().add(new THREE.Vector3(...d).multiplyScalar(f ? 1 : etroit ? 1.7 : 1.2)), f && (etroit ? 74 : f));
+  // Milo accompagne la visite, là où il a sa place
+  monde.vie.suivre({ parcours: 'projets', contact: 'tamtrambus' }[nom] ?? nom);
   decaler();
   contenu.textContent = 'Chargement…';
   panneau.hidden = false;
@@ -85,16 +74,13 @@ async function ouvrir(nom) {
   try {
     const doc = await lire(url.pathname);
     if (lieu !== nom) return;
-    const extrait = document.importNode(doc.querySelector(url.hash || '[data-panneau]'), true);
+    const extrait = document.importNode(doc.querySelector(url.hash ? `${url.hash} .propos` : '[data-panneau]'), true);
     extrait.querySelectorAll('a[href]').forEach((a) => {
       const h = a.getAttribute('href');
       if (!/^(https?:|mailto:|\/)/.test(h)) a.href = new URL(h, url).href;
     });
     contenu.replaceChildren(extrait);
-    if (!url.hash) {
-      const a = Object.assign(document.createElement('a'), { href: url.pathname, className: 'bouton', textContent: 'Lire toute la page' });
-      contenu.append(a);
-    }
+    if (!url.hash) contenu.append(Object.assign(document.createElement('a'), { href: url.pathname, className: 'bouton clair', textContent: 'Lire toute la page' }));
     panneau.scrollTop = 0;
   } catch {
     contenu.innerHTML = '<p>Ce panneau n’a pas pu se charger.</p>';
@@ -107,21 +93,22 @@ function fermer() {
   lieu = null;
   document.body.classList.remove('ouvert');
   panneau.hidden = true;
+  monde.vie.suivre(null);
   decaler();
   versAccueil();
   retour.focus({ preventScroll: true });
 }
 $('#fermer').onclick = fermer;
-addEventListener('keydown', (e) => e.key === 'Escape' && fermer());
+addEventListener('keydown', (e) => e.key === 'Escape' && !document.querySelector('dialog[open]') && fermer());
 
 /* ---------- étiquettes et zones cliquables ---------- */
 
 const zones = [], etiquettes = [];
 for (const [nom, { c, b, e }] of Object.entries(LIEUX)) {
   const z = new THREE.Mesh(new THREE.BoxGeometry(...b));
-  z.position.set(...c);
+  z.position.set(...(nom === 'tamtrambus' ? [-1.7, 1.45, -2.25] : nom === 'projets' ? [-3.31, 1.8, 1.2] : nom === 'contact' ? [-2.55, 0.97, -1.8] : c));
   z.updateMatrixWorld();
-  z.userData.nom = nom;
+  z.userData.lieu = nom;
   zones.push(z);
   const a = $(`[data-lieu="${nom}"]`);
   a.onclick = (ev) => {
@@ -131,12 +118,8 @@ for (const [nom, { c, b, e }] of Object.entries(LIEUX)) {
   };
   etiquettes.push([a, new THREE.Vector3(...e)]);
 }
-const rayon = new THREE.Raycaster(), souris = new THREE.Vector2();
-const vise = (ev) => {
-  souris.set((ev.clientX / innerWidth) * 2 - 1, 1 - (ev.clientY / innerHeight) * 2);
-  rayon.setFromCamera(souris, camera);
-  return rayon.intersectObjects(zones)[0]?.object.userData.nom;
-};
+/** Sous le pointeur. Une fois devant un lieu, sa zone laisse passer les clics vers les secrets qu'elle contient. */
+const sous = (e) => { const v = th.viser(e, zones); return v?.lieu && v.lieu === lieu ? th.viser(e) ?? v : v; };
 let appui = null;
 canvas.addEventListener('pointerdown', (e) => {
   appui = [e.clientX, e.clientY];
@@ -144,78 +127,57 @@ canvas.addEventListener('pointerdown', (e) => {
 });
 canvas.addEventListener('pointerup', (e) => {
   if (!appui || Math.hypot(e.clientX - appui[0], e.clientY - appui[1]) > 6) return; // c'était une rotation
-  const nom = vise(e);
-  if (nom && nom !== lieu) ouvrir(nom);
-  else if (!nom) fermer();
+  const v = sous(e);
+  // de loin, un projet s'ouvre d'abord ; une fois devant, on peut jouer avec ce qu'il y a dessus
+  if (v?.agir) v.agir();
+  else if (v?.lieu && v.lieu !== lieu) ouvrir(v.lieu);
+  else if (!v) fermer();
 });
 canvas.addEventListener('pointermove', (e) => {
   if (e.buttons || e.pointerType !== 'mouse') return;
-  const nom = vise(e);
-  canvas.style.cursor = nom ? 'pointer' : 'grab';
-  for (const [a] of etiquettes) a.classList.toggle('vise', a.dataset.lieu === nom);
+  const v = sous(e);
+  canvas.style.cursor = v ? 'pointer' : 'grab';
+  for (const [a] of etiquettes) a.classList.toggle('vise', a.dataset.lieu === v?.lieu);
 });
 
-/* ---------- jour et nuit, à l'heure de Montpellier ---------- */
+/* ---------- jour et nuit ---------- */
 
-const heure = +new Intl.DateTimeFormat('fr-FR', { hour: 'numeric', timeZone: 'Europe/Paris' }).formatToParts(new Date()).find((p) => p.type === 'hour').value;
-let nuitVoulue = heure < 8 || heure >= 18 ? 1 : 0, nuitVue = nuitVoulue;
 const bouton = $('#nuit');
 const dire = () => {
-  bouton.textContent = nuitVoulue ? 'Passer au jour' : 'Passer à la nuit';
-  document.body.classList.toggle('nuit', !!nuitVoulue);
+  bouton.textContent = etat.nuit ? 'Passer au jour' : 'Passer à la nuit';
+  document.body.classList.toggle('nuit', !!etat.nuit);
 };
-bouton.onclick = () => { nuitVoulue = 1 - nuitVoulue; dire(); };
+bouton.onclick = () => { etat.nuit = 1 - etat.nuit; dire(); };
 dire();
-nuit(nuitVue);
 
-/* ---------- boucle ---------- */
+/* ---------- à chaque image ---------- */
 
 const v = new THREE.Vector3();
-let avant = performance.now(), temps = 8, lent = 0;
-function image(maintenant) {
-  const reel = (maintenant - avant) / 1000, dt = Math.min(reel, 0.1);
-  avant = maintenant;
-  if (!calme) temps += dt;
-
-  // Machine qui peine : on baisse la finesse par paliers plutôt que de saccader.
-  lent = reel < 0.5 ? lent * 0.95 + (reel > 0.028 ? 0.05 : 0) : lent;
-  if (lent > 0.6 && finesse > 0.75) {
-    finesse = Math.max(0.75, finesse * 0.8);
-    lent = 0;
-    if (finesse < 1) rendu.shadowMap.autoUpdate = false;
-    cadrer();
-  }
+th.chaque.push((dt) => {
   if (vol) {
-    vol.t = Math.min(1, vol.t + dt / 1.3);
+    vol.t = Math.min(1, vol.t + dt / 1.4);
     const k = vol.t < 0.5 ? 4 * vol.t ** 3 : 1 - (-2 * vol.t + 2) ** 3 / 2;
     controles.target.lerpVectors(vol.c0, vol.c1, k);
     camera.position.lerpVectors(vol.p0, vol.p1, k);
+    camera.fov = vol.f0 + (vol.f1 - vol.f0) * k;
+    camera.updateProjectionMatrix();
     camera.lookAt(controles.target);
     if (vol.t === 1) { vol = null; controles.enabled = true; }
   } else controles.update();
-
-  if (nuitVue !== nuitVoulue) {
-    nuitVue = calme ? nuitVoulue : THREE.MathUtils.damp(nuitVue, nuitVoulue, 3.5, dt);
-    if (Math.abs(nuitVue - nuitVoulue) < 0.004) nuitVue = nuitVoulue;
-    nuit(nuitVue);
-  }
-  animer(temps, dt, maintenant / 1000);
-  rendu.render(scene, camera);
-
-  for (const [a, p] of etiquettes) {
+  camera.updateMatrixWorld();
+  if (!lieu && !etroit) for (const [a, p] of etiquettes) {
     v.copy(p).project(camera);
     a.style.transform = `translate(${((v.x + 1) / 2) * innerWidth}px, ${((1 - v.y) / 2) * innerHeight}px) translate(-50%, -100%)`;
   }
-}
+});
 
-await Promise.race([document.fonts.load('700 20px "Overpass Variable"'), new Promise((r) => setTimeout(r, 1500))]);
 cadrer();
-camera.updateProjectionMatrix();
 controles.target.copy(ACCUEIL.c);
-camera.position.copy(ACCUEIL.c).addScaledVector(ACCUEIL.d, recul());
-controles.minDistance = 3;
-controles.maxDistance = 56;
+camera.position.copy(ACCUEIL.c).addScaledVector(ACCUEIL.d, recul() * (calme ? 1 : 1.5));
+controles.minDistance = 2.2;
+controles.maxDistance = 62;
 addEventListener('resize', () => { cadrer(); if (!lieu) versAccueil(); });
-suivre();
-rendu.setAnimationLoop(image);
+document.addEventListener('visibilitychange', () => (document.hidden ? th.pauser() : th.jouer()));
+versAccueil();
+th.jouer();
 document.body.classList.add('pret');
