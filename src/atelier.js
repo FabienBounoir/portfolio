@@ -52,7 +52,7 @@ async function allumer() {
   canvas.setAttribute('aria-hidden', 'true');
   cadre.prepend(canvas);
   cadre.classList.add('vivant');
-  const eteindre = () => { scene?.detruire(); scene = null; canvas.remove(); cadre.classList.remove('vivant', 'pret'); };
+  const eteindre = () => { scene?.detruire(); scene = null; canvas.remove(); cadre.classList.remove('vivant', 'pret'); for (const e of [serveur, ...postes]) e.style.translate = ''; };
   try {
     const { monter } = await import('./garage3d.js');
     scene = await monter(canvas, garage, [serveur, ...postes], eteindre);

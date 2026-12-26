@@ -12,7 +12,7 @@ const PLANS = {
 
 /** `etiquettes` : les éléments à accrocher au serveur et aux trois écrans, dans cet ordre. */
 export async function monter(canvas, garage, etiquettes, abandon) {
-  const th = await creerTheatre(canvas, { abandon, creer: creerAtelier(garage, calme) }), { camera, monde } = th, cadre = canvas.parentElement;
+  const th = await creerTheatre(canvas, { abandon, tolerance: 0.07, creer: creerAtelier(garage, calme) }), { camera, monde } = th, cadre = canvas.parentElement;
   camera.fov = 20;
   let L = 1, H = 1, plan = 'tout', reste = 0, suite = [];
   const vue = { c: new THREE.Vector3(...PLANS.tout.c), p: null }, but = new THREE.Vector3(), cible = new THREE.Vector3(), v = new THREE.Vector3(), souris = { x: 0, y: 0, sx: 0, sy: 0 };

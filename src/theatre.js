@@ -13,10 +13,13 @@ const heure = +new Intl.DateTimeFormat('fr-FR', { hour: 'numeric', timeZone: 'Eu
 export const nuitDehors = heure < 8 || heure >= 18 ? 1 : 0;
 
 /** Les réglages auxquels la machine s'est arrêtée la dernière fois : inutile de saccader à chaque visite pour les retrouver. */
-const memoire = { lire() { try { const m = JSON.parse(localStorage.getItem('qualite')); return m && Date.now() - m.le < 7 * 864e5 ? m : null; } catch { return null; } }, noter(m) { try { localStorage.setItem('qualite', JSON.stringify({ ...m, le: Date.now() })); } catch { /* stockage bloqué */ } } };
+const memoire = { lire() { try { const m = JSON.parse(localStorage.getItem('qualite2')); return m && Date.now() - m.le < 7 * 864e5 ? m : null; } catch { return null; } }, noter(m) { try { localStorage.setItem('qualite2', JSON.stringify({ ...m, le: Date.now() })); } catch { /* stockage bloqué */ } } };
 
-/** Lève une erreur si WebGL manque : à la page de proposer autre chose. `abandon` : la machine ne suit pas, même au plus bas. `creer` : la scène à jouer. */
-export async function creerTheatre(canvas, { abandon, reglage, creer = creerScene } = {}) {
+/** Le temps entre deux images quand on ne dessine rien : 16 ms d'ordinaire, 33 en économie d'énergie. Le plus court est le bon. */
+const cadence = () => new Promise((fin) => { let avant = 0, court = 1, n = 0; (function f(t) { if (avant) court = Math.min(court, (t - avant) / 1000); avant = t; if (n++ < 6) requestAnimationFrame(f); else fin(court); })(0); });
+
+/** Lève une erreur si WebGL manque : à la page de proposer autre chose. `abandon` : la machine ne suit pas, même au plus bas (`tolerance` : le temps par image qu'on accepte alors). `creer` : la scène à jouer. */
+export async function creerTheatre(canvas, { abandon, tolerance = 0, reglage, creer = creerScene } = {}) {
   const rendu = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' });
   rendu.setClearColor(0, 0);
   rendu.shadowMap.enabled = true;
@@ -47,6 +50,14 @@ export async function creerTheatre(canvas, { abandon, reglage, creer = creerScen
   }
   /** Machine qui peine : on retire l'occlusion, puis on baisse la finesse, puis on fige les ombres. */
   async function alleger() {
+    if (mesure) return;
+    // le navigateur est peut-être bridé à 30 images par seconde : ce n'est pas la machine qui peine, alléger n'y changerait rien
+    mesure = true;
+    const s = Math.min(0.055, Math.max(0.026, (await cadence()) * 1.5)), bride = s > seuil * 1.1;
+    mesure = false;
+    seuil = s;
+    grace = 1;
+    if (bride) return;
     if (riche) {
       // sans l'occlusion, tous les ombrages changent : on les prépare avant de basculer
       riche = false;
@@ -56,7 +67,7 @@ export async function creerTheatre(canvas, { abandon, reglage, creer = creerScen
       await ombragesPrets();
     } else if (finesse > 0.8) finesse = Math.max(0.8, finesse * 0.75);
     else if (ombres) ombres = 0;
-    else return abandon?.();
+    else return void (moyenne > tolerance && abandon?.());
     grace = 1;
     memoire.noter({ riche, finesse, ombres });
     const v = rendu.getSize(new THREE.Vector2());
@@ -74,14 +85,15 @@ export async function creerTheatre(canvas, { abandon, reglage, creer = creerScen
 
   const etat = { nuit: nuitDehors, vue: nuitDehors };
   monde.nuit(etat.vue);
-  let avant = performance.now(), temps = 8, lent = 0, grace = 2.5, marche = false, arrets = [];
+  let avant = performance.now(), temps = 8, lent = 0, moyenne = 0, seuil = 0.026, mesure = false, grace = 2.5, marche = false, arrets = [];
   const chaque = [];
   function image(maintenant) {
     const reel = (maintenant - avant) / 1000, dt = Math.min(Math.max(reel, 0), 0.1);
     avant = maintenant;
+    if (mesure) return;
     if (!calme) temps += dt;
     // très lent, on réagit plus vite
-    if (reel < 0.5) { const k = reel > 0.06 ? 0.12 : 0.04; lent = lent * (1 - k) + (reel > 0.026 ? k : 0); }
+    if (reel < 0.5) { const k = reel > 0.06 ? 0.12 : 0.04; lent = lent * (1 - k) + (reel > seuil ? k : 0); moyenne += (reel - moyenne) * 0.05; }
     if ((grace -= Math.min(reel, 0.5)) > 0) lent = 0; // la compilation des ombrages saccade toujours un peu au début
     if (lent > 0.62) { lent = 0; alleger(); }
     if (etat.vue !== etat.nuit) {
