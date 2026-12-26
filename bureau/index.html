@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <script>{ const h = +new Date().toLocaleString("en-GB", { hour: "2-digit", timeZone: "Europe/Paris" }); document.documentElement.classList.toggle("nuit", h < 8 || h >= 18); }</script>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" href="/portfolio/favicon.svg" type="image/svg+xml">
+  <meta name="google-site-verification" content="90OLVjCATCAl3kXmCaAxfNdYyqVvFymPHORAESLwMUI">
+  <meta name="robots" content="max-image-preview:large">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="fr_FR">
+  <meta property="og:site_name" content="Fabien Bounoir">
+  <meta property="og:image" content="https://fabienbounoir.github.io/portfolio/img/partage.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+
+  <title>Le bureau 3D de Fabien Bounoir, en Three.js</title>
+  <meta name="description" content="Visite mon bureau en 3D dans le navigateur, modelé en Three.js : chaque objet raconte un projet, les trams de Montpellier sont en direct et dix secrets s’y cachent.">
+  <link rel="canonical" href="https://fabienbounoir.github.io/portfolio/bureau/">
+  <meta property="og:url" content="https://fabienbounoir.github.io/portfolio/bureau/">
+  <meta property="og:title" content="Le bureau 3D de Fabien Bounoir, en Three.js">
+  <meta property="og:description" content="Visite mon bureau en 3D dans le navigateur, modelé en Three.js : chaque objet raconte un projet, les trams de Montpellier sont en direct et dix secrets s’y cachent.">
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://fabienbounoir.github.io/portfolio/#site","url":"https://fabienbounoir.github.io/portfolio/","name":"Fabien Bounoir","inLanguage":"fr","publisher":{"@id":"https://fabienbounoir.github.io/portfolio/#moi"}},{"@type":"WebPage","@id":"https://fabienbounoir.github.io/portfolio/bureau/","url":"https://fabienbounoir.github.io/portfolio/bureau/","name":"Le bureau 3D de Fabien Bounoir, en Three.js","description":"Visite mon bureau en 3D dans le navigateur, modelé en Three.js : chaque objet raconte un projet, les trams de Montpellier sont en direct et dix secrets s’y cachent.","inLanguage":"fr","isPartOf":{"@id":"https://fabienbounoir.github.io/portfolio/#site"},"about":{"@id":"https://fabienbounoir.github.io/portfolio/#moi"}},{"@type":"Person","@id":"https://fabienbounoir.github.io/portfolio/#moi","name":"Fabien Bounoir","alternateName":"bouns","url":"https://fabienbounoir.github.io/portfolio/","jobTitle":"Développeur full stack et mobile","worksFor":{"@type":"Organization","name":"Sopra Steria"},"alumniOf":{"@type":"CollegeOrUniversity","name":"Epitech Montpellier"},"address":{"@type":"PostalAddress","addressLocality":"Montpellier","addressCountry":"FR"},"knowsAbout":["JavaScript","TypeScript","Svelte","Angular","React Native","Expo","Swift","Three.js","Node.js","open data","temps réel"],"sameAs":["https://www.linkedin.com/in/bouns/","https://github.com/FabienBounoir"]},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Fabien Bounoir","item":"https://fabienbounoir.github.io/portfolio/"},{"@type":"ListItem","position":2,"name":"Le bureau 3D de Fabien Bounoir, en Three.js","item":"https://fabienbounoir.github.io/portfolio/bureau/"}]}]}</script>
+  <script type="module" crossorigin src="/portfolio/assets/index-BSl8qSsS.js"></script>
+  <link rel="modulepreload" crossorigin href="/portfolio/assets/modulepreload-polyfill-BnyTyFZV.js">
+  <link rel="modulepreload" crossorigin href="/portfolio/assets/led-nji8iwmT.js">
+  <link rel="modulepreload" crossorigin href="/portfolio/assets/oeufs-DWm5IToG.js">
+  <link rel="modulepreload" crossorigin href="/portfolio/assets/theatre-DmBeeM2j.js">
+  <link rel="stylesheet" crossorigin href="/portfolio/assets/oeufs-MAaqWqfj.css">
+  <link rel="stylesheet" crossorigin href="/portfolio/assets/index-D343p8PS.css">
+</head>
+<body class="bureau">
+  <canvas aria-hidden="true"></canvas>
+  <p class="attente" role="status"><span>Milo range le bureau…</span></p>
+  <header class="barre">
+    <h1>Le bureau de Fabien</h1>
+    <button class="bouton clair" id="nuit">Passer à la nuit</button>
+    <a class="bouton" href="/portfolio/">Version simple</a>
+  </header>
+  <nav aria-label="Objets du bureau">
+    <ul id="lieux">
+      <li><a data-lieu="tamtrambus" href="/portfolio/projets/tamtrambus/">TamTramBus</a></li>
+      <li><a data-lieu="muscouns" href="/portfolio/projets/muscouns/">Muscouns</a></li>
+      <li><a data-lieu="liftmaster" href="/portfolio/projets/liftmaster/">LiftMaster</a></li>
+      <li><a data-lieu="parcours" href="/portfolio/parcours/">Parcours</a></li>
+      <li><a data-lieu="projets" href="/portfolio/#autres">Autres projets</a></li>
+      <li><a data-lieu="contact" href="/portfolio/#contact">Contact</a></li>
+    </ul>
+  </nav>
+  <p class="aide"><span>Glisse pour tourner, touche un objet pour l’ouvrir. Dix secrets s’y cachent.</span></p>
+  <aside id="panneau" aria-label="Détails" hidden>
+    <button class="bouton clair" id="fermer">Fermer</button>
+    <div id="contenu"></div>
+  </aside>
+  <div class="secours">
+    <h2>La 3D ne démarre pas ici</h2>
+    <p>Ce navigateur bloque WebGL. Tout le contenu est dans la version simple.</p>
+    <a class="bouton" href="/portfolio/">Ouvrir la version simple</a>
+  </div>
+  <noscript><p>Le bureau a besoin de JavaScript. <a href="/portfolio/">Ouvrir la version simple</a></p></noscript>
+</body>
+</html>

@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <script>{ const h = +new Date().toLocaleString("en-GB", { hour: "2-digit", timeZone: "Europe/Paris" }); document.documentElement.classList.toggle("nuit", h < 8 || h >= 18); }</script>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" href="/portfolio/favicon.svg" type="image/svg+xml">
+  <meta name="google-site-verification" content="90OLVjCATCAl3kXmCaAxfNdYyqVvFymPHORAESLwMUI">
+  <meta name="robots" content="max-image-preview:large">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="fr_FR">
+  <meta property="og:site_name" content="Fabien Bounoir">
+  <meta property="og:image" content="https://fabienbounoir.github.io/portfolio/img/partage.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+
+  <title>TamTramBus : trams et bus de Montpellier en temps réel</title>
+  <meta name="description" content="Suivre les trams et bus de Montpellier en direct : comment TamTramBus transforme l’open data de TaM (GTFS, temps réel) en carte fluide et mesurée sur le terrain.">
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "MobileApplication", "name": "TamTramBus", "applicationCategory": "TravelApplication", "description": "Suivre les trams et bus de Montpellier en direct : comment TamTramBus transforme l’open data de TaM (GTFS, temps réel) en carte fluide et mesurée sur le terrain.", "author": {"@id": "https://fabienbounoir.github.io/portfolio/#moi"}, "operatingSystem": "iOS", "url": "https://apps.apple.com/app/id6842184258"}</script>
+  <link rel="canonical" href="https://fabienbounoir.github.io/portfolio/projets/tamtrambus/">
+  <meta property="og:url" content="https://fabienbounoir.github.io/portfolio/projets/tamtrambus/">
+  <meta property="og:title" content="TamTramBus : trams et bus de Montpellier en temps réel">
+  <meta property="og:description" content="Suivre les trams et bus de Montpellier en direct : comment TamTramBus transforme l’open data de TaM (GTFS, temps réel) en carte fluide et mesurée sur le terrain.">
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://fabienbounoir.github.io/portfolio/#site","url":"https://fabienbounoir.github.io/portfolio/","name":"Fabien Bounoir","inLanguage":"fr","publisher":{"@id":"https://fabienbounoir.github.io/portfolio/#moi"}},{"@type":"WebPage","@id":"https://fabienbounoir.github.io/portfolio/projets/tamtrambus/","url":"https://fabienbounoir.github.io/portfolio/projets/tamtrambus/","name":"TamTramBus : trams et bus de Montpellier en temps réel","description":"Suivre les trams et bus de Montpellier en direct : comment TamTramBus transforme l’open data de TaM (GTFS, temps réel) en carte fluide et mesurée sur le terrain.","inLanguage":"fr","isPartOf":{"@id":"https://fabienbounoir.github.io/portfolio/#site"},"about":{"@id":"https://fabienbounoir.github.io/portfolio/#moi"}},{"@type":"Person","@id":"https://fabienbounoir.github.io/portfolio/#moi","name":"Fabien Bounoir","alternateName":"bouns","url":"https://fabienbounoir.github.io/portfolio/","jobTitle":"Développeur full stack et mobile","worksFor":{"@type":"Organization","name":"Sopra Steria"},"alumniOf":{"@type":"CollegeOrUniversity","name":"Epitech Montpellier"},"address":{"@type":"PostalAddress","addressLocality":"Montpellier","addressCountry":"FR"},"knowsAbout":["JavaScript","TypeScript","Svelte","Angular","React Native","Expo","Swift","Three.js","Node.js","open data","temps réel"],"sameAs":["https://www.linkedin.com/in/bouns/","https://github.com/FabienBounoir"]},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Fabien Bounoir","item":"https://fabienbounoir.github.io/portfolio/"},{"@type":"ListItem","position":2,"name":"TamTramBus","item":"https://fabienbounoir.github.io/portfolio/projets/tamtrambus/"}]}]}</script>
+  <script type="module" crossorigin src="/portfolio/assets/modulepreload-polyfill-BnyTyFZV.js"></script>
+  <script type="module" crossorigin src="/portfolio/assets/oeufs-DWm5IToG.js"></script>
+  <script type="module" crossorigin src="/portfolio/assets/led-nji8iwmT.js"></script>
+  <script type="module" crossorigin src="/portfolio/assets/accueil-OKOlbV7J.js"></script>
+  <link rel="stylesheet" crossorigin href="/portfolio/assets/oeufs-MAaqWqfj.css">
+  <link rel="stylesheet" crossorigin href="/portfolio/assets/pages-BY6Cy08O.css">
+</head>
+<body class="page" data-etape="tamtrambus">
+  <a class="passer" href="#corps">Aller au contenu</a>
+  <header class="entete">
+    <a class="nom" href="/portfolio/">Fabien Bounoir</a>
+    <a href="/portfolio/#projets">Projets</a>
+    <a href="/portfolio/moi/">Moi</a>
+    <a href="/portfolio/parcours/">Parcours</a>
+    <a href="/portfolio/#contact">Contact</a>
+    <a href="/portfolio/bureau/">Bureau 3D</a>
+    <button id="couper" type="button" hidden>Couper la 3D</button>
+  </header>
+
+  <main id="corps" class="corps projet">
+    <section class="intro duo">
+      <div data-panneau>
+        <h1>TamTramBus</h1>
+        <p class="accroche">Les trams et les bus de Montpellier en temps réel, à partir des données ouvertes de la métropole. Une app iPhone, une carte 3D sur le web et un module pour mon miroir connecté.</p>
+        <p>Un véhicule donne sa position une fois par minute environ, avec du retard. Entre deux relevés, l’app avance le tram le long de la voie, à la vitesse que cette ligne tient d’habitude à cet endroit.</p>
+        <p>Pour vérifier, j’ai pris le tram avec un enregistreur GPS, puis comparé ma vraie position à celle affichée, seconde par seconde.</p>
+        <div class="actions">
+          <a class="bouton" href="https://tamtrambus.bounsbot.com/live/">Ouvrir la carte 3D</a>
+          <a class="bouton clair" href="https://apps.apple.com/app/id6842184258">Voir sur l’App Store</a>
+        </div>
+      </div>
+      <div class="carte">
+        <div><canvas id="reseau" role="img" aria-label="Carte en direct des trams de Montpellier"></canvas></div>
+        <p class="releve discret" id="releve">Lecture des positions…</p>
+        <p class="discret">Les gros points sont les trams et le bustram, les petits les bus. Les positions viennent de mon serveur, toutes les 20 secondes.</p>
+      </div>
+    </section>
+
+    <section>
+      <h2>De l’open data à l’écran</h2>
+      <p>Montpellier publie ses horaires au format GTFS et ses véhicules en GTFS-RT. Ces fichiers sont faits pour des machines : l’app ne les lit jamais directement.</p>
+      <dl class="cartel">
+        <dt>Horaires</dt><dd>Importés chaque jour dans PostgreSQL et PostGIS.</dd>
+        <dt>Temps réel</dt><dd>Un programme en Go lit positions, retards et alertes, et les garde dans Redis.</dd>
+        <dt>API</dt><dd>Un seul serveur Go répond à l’app, à la carte 3D, au miroir et à cette page.</dd>
+        <dt>App</dt><dd>Expo et React Native, avec widget, Apple Watch et App Clip.</dd>
+        <dt>Carte 3D</dt><dd>MapLibre et Three.js, avec une vue depuis la cabine.</dd>
+      </dl>
+    </section>
+
+    <section>
+      <h2>Prouver que ça s’améliore</h2>
+      <p>« Le tram a l’air de mieux avancer » ne prouve rien. J’ai rejoué l’affichage sur mes trajets enregistrés, avant et après chaque changement. Voici l’effet d’un seul : attendre à quai le temps habituel, puis repartir, au lieu de figer le véhicule.</p>
+      <table class="chiffres">
+        <thead><tr><th scope="col">Sur mes trajets enregistrés</th><th scope="col">Avant</th><th scope="col">Après</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">Écart moyen avec la vraie position</th><td>168 m</td><td>151 m</td></tr>
+          <tr><th scope="row">Temps figé alors que le véhicule roule</th><td>23 %</td><td>15 %</td></tr>
+        </tbody>
+      </table>
+      <p>Ensuite, le modèle a appris le rythme de chaque ligne : combien de temps à chaque station, et à quelle vitesse entre deux.</p>
+    </section>
+
+    <section>
+      <h2>L’app</h2>
+      <div class="captures" tabindex="0" role="group" aria-label="Captures de l’app">
+        <img src="/portfolio/img/tamtrambus-02.webp" width="560" height="1217" loading="lazy" alt="Carte du réseau avec les trams en mouvement.">
+        <img src="/portfolio/img/tamtrambus-01.webp" width="560" height="1217" loading="lazy" alt="Prochains passages des arrêts à proximité.">
+        <img src="/portfolio/img/tamtrambus-04.webp" width="560" height="1217" loading="lazy" alt="Fiche d’un arrêt avec les minutes d’attente par ligne.">
+        <img src="/portfolio/img/tamtrambus-03.webp" width="560" height="1217" loading="lazy" alt="Bilan du mois avec les rames qui ont le plus roulé.">
+        <img src="/portfolio/img/tamtrambus-08.webp" width="560" height="1217" loading="lazy" alt="Liste des rames du réseau avec leur livrée.">
+      </div>
+      <a class="bouton clair" href="/portfolio/projets/muscouns/">Projet suivant : Muscouns</a>
+    </section>
+  </main>
+  <footer class="pied">
+    <p>Fabien Bounoir, Montpellier</p>
+    <button class="patte" type="button" aria-label="Appeler Milo"><svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor" aria-hidden="true"><ellipse cx="5" cy="11" rx="2.2" ry="3"/><ellipse cx="9.4" cy="6" rx="2.2" ry="3.2"/><ellipse cx="14.6" cy="6" rx="2.2" ry="3.2"/><ellipse cx="19" cy="11" rx="2.2" ry="3"/><path d="M12 11c3 0 6 4 6 7 0 2-1.500 3-3 3-1.200 0-2-.6-3-.6s-1.800.6-3 .6c-1.500 0-3-1-3-3 0-3 3-7 6-7z"/></svg></button>
+    <a href="mailto:bounoirfabien@gmail.com">Email</a>
+    <a href="https://www.linkedin.com/in/bouns/">LinkedIn</a>
+    <a href="https://github.com/FabienBounoir">GitHub</a>
+    <a href="https://github.com/FabienBounoir/portfolio">Code du site</a>
+  </footer>
+
+</body>
+</html>

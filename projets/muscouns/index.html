@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <script>{ const h = +new Date().toLocaleString("en-GB", { hour: "2-digit", timeZone: "Europe/Paris" }); document.documentElement.classList.toggle("nuit", h < 8 || h >= 18); }</script>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" href="/portfolio/favicon.svg" type="image/svg+xml">
+  <meta name="google-site-verification" content="90OLVjCATCAl3kXmCaAxfNdYyqVvFymPHORAESLwMUI">
+  <meta name="robots" content="max-image-preview:large">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="fr_FR">
+  <meta property="og:site_name" content="Fabien Bounoir">
+  <meta property="og:image" content="https://fabienbounoir.github.io/portfolio/img/partage.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+
+  <title>Muscouns : compter ses répétitions avec l’Apple Watch</title>
+  <meta name="description" content="Muscouns, app de musculation pour iPhone et Apple Watch : elle reconnaît l’exercice et compte les répétitions au gyroscope. Essaie l’algorithme dans la page.">
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "MobileApplication", "name": "Muscouns", "applicationCategory": "HealthApplication", "description": "Muscouns, app de musculation pour iPhone et Apple Watch : elle reconnaît l’exercice et compte les répétitions au gyroscope. Essaie l’algorithme dans la page.", "author": {"@id": "https://fabienbounoir.github.io/portfolio/#moi"}, "operatingSystem": "iOS, watchOS", "url": "https://muscouns.bounsbot.com/"}</script>
+  <link rel="canonical" href="https://fabienbounoir.github.io/portfolio/projets/muscouns/">
+  <meta property="og:url" content="https://fabienbounoir.github.io/portfolio/projets/muscouns/">
+  <meta property="og:title" content="Muscouns : compter ses répétitions avec l’Apple Watch">
+  <meta property="og:description" content="Muscouns, app de musculation pour iPhone et Apple Watch : elle reconnaît l’exercice et compte les répétitions au gyroscope. Essaie l’algorithme dans la page.">
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://fabienbounoir.github.io/portfolio/#site","url":"https://fabienbounoir.github.io/portfolio/","name":"Fabien Bounoir","inLanguage":"fr","publisher":{"@id":"https://fabienbounoir.github.io/portfolio/#moi"}},{"@type":"WebPage","@id":"https://fabienbounoir.github.io/portfolio/projets/muscouns/","url":"https://fabienbounoir.github.io/portfolio/projets/muscouns/","name":"Muscouns : compter ses répétitions avec l’Apple Watch","description":"Muscouns, app de musculation pour iPhone et Apple Watch : elle reconnaît l’exercice et compte les répétitions au gyroscope. Essaie l’algorithme dans la page.","inLanguage":"fr","isPartOf":{"@id":"https://fabienbounoir.github.io/portfolio/#site"},"about":{"@id":"https://fabienbounoir.github.io/portfolio/#moi"}},{"@type":"Person","@id":"https://fabienbounoir.github.io/portfolio/#moi","name":"Fabien Bounoir","alternateName":"bouns","url":"https://fabienbounoir.github.io/portfolio/","jobTitle":"Développeur full stack et mobile","worksFor":{"@type":"Organization","name":"Sopra Steria"},"alumniOf":{"@type":"CollegeOrUniversity","name":"Epitech Montpellier"},"address":{"@type":"PostalAddress","addressLocality":"Montpellier","addressCountry":"FR"},"knowsAbout":["JavaScript","TypeScript","Svelte","Angular","React Native","Expo","Swift","Three.js","Node.js","open data","temps réel"],"sameAs":["https://www.linkedin.com/in/bouns/","https://github.com/FabienBounoir"]},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Fabien Bounoir","item":"https://fabienbounoir.github.io/portfolio/"},{"@type":"ListItem","position":2,"name":"Muscouns","item":"https://fabienbounoir.github.io/portfolio/projets/muscouns/"}]}]}</script>
+  <script type="module" crossorigin src="/portfolio/assets/index-BeiV_Az0.js"></script>
+  <link rel="modulepreload" crossorigin href="/portfolio/assets/modulepreload-polyfill-BnyTyFZV.js">
+  <link rel="modulepreload" crossorigin href="/portfolio/assets/oeufs-DWm5IToG.js">
+  <link rel="stylesheet" crossorigin href="/portfolio/assets/oeufs-MAaqWqfj.css">
+  <link rel="stylesheet" crossorigin href="/portfolio/assets/pages-BY6Cy08O.css">
+</head>
+<body class="page" data-etape="muscouns">
+  <a class="passer" href="#corps">Aller au contenu</a>
+  <header class="entete">
+    <a class="nom" href="/portfolio/">Fabien Bounoir</a>
+    <a href="/portfolio/#projets">Projets</a>
+    <a href="/portfolio/moi/">Moi</a>
+    <a href="/portfolio/parcours/">Parcours</a>
+    <a href="/portfolio/#contact">Contact</a>
+    <a href="/portfolio/bureau/">Bureau 3D</a>
+    <button id="couper" type="button" hidden>Couper la 3D</button>
+  </header>
+
+  <main id="corps" class="corps projet">
+    <section class="intro duo">
+      <div data-panneau>
+        <h1>Muscouns</h1>
+        <p class="accroche">Une app de musculation pour iPhone et Apple Watch. La montre reconnaît l’exercice, compte les répétitions, note la série et lance le repos.</p>
+        <p>Elle lit l’accéléromètre et le gyroscope 50 fois par seconde. Une répétition, c’est un geste qui ressemble au précédent : l’algorithme cherche la plus longue suite de gestes semblables, sur neuf mesures à la fois.</p>
+        <p>Tout se calcule sur la montre, sans compte ni connexion, et ça compte dès la première série.</p>
+        <div class="actions">
+          <a class="bouton" href="https://muscouns.bounsbot.com/">Voir le site de l’app</a>
+        </div>
+        <p class="discret">En test sur TestFlight, bientôt sur l’App Store.</p>
+      </div>
+      <img class="decor" src="/portfolio/img/muscouns-1400.webp" srcset="/portfolio/img/muscouns-800.webp 800w, /portfolio/img/muscouns-1400.webp 1400w" sizes="(max-width: 999px) 100vw, 55vw" width="1400" height="1200" alt="Un rack de musculation, et une grande montre qui compte les répétitions de la barre.">
+    </section>
+
+    <section>
+      <h2>Essaie le compteur</h2>
+      <p>La page fabrique le mouvement d’un poignet, avec du bruit et un rythme irrégulier. Le compteur ne reçoit que ce signal, jamais la réponse. C’est l’algorithme de la montre, réécrit en JavaScript.</p>
+      <div class="bande">
+        <fieldset class="reglages">
+          <legend class="discret">Exercice</legend>
+          <label><input type="radio" name="exercice" value="curl" checked> Curl</label>
+          <label><input type="radio" name="exercice" value="developpe"> Développé couché</label>
+          <label><input type="radio" name="exercice" value="presse"> Presse à cuisses</label>
+        </fieldset>
+        <div class="reglages">
+          <label>Répétitions <input type="range" id="reps" min="4" max="12" value="8"> <output id="nb">8</output></label>
+          <button class="bouton" id="lancer">Faire la série</button>
+        </div>
+        <canvas id="courbe" role="img" aria-label="Signal du poignet pendant la série"></canvas>
+        <p class="verdict" id="verdict" role="status">Prêt.</p>
+        <p class="discret" id="explication">Trois des neuf mesures sont tracées, les plus parlantes pour l’exercice choisi.</p>
+      </div>
+    </section>
+
+    <section>
+      <h2>Reconnaître l’exercice</h2>
+      <p>Chaque série validée laisse une signature : sa répétition moyenne, en douze instants de neuf mesures. À la série suivante, la montre cherche la plus proche. Rien à réentraîner, chaque série en ajoute une.</p>
+      <table class="chiffres">
+        <thead><tr><th scope="col">Sur une séance test, la mienne</th><th scope="col">Écart</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">Entre deux séries du même exercice</th><td>0,24 au plus</td></tr>
+          <tr><th scope="row">Avec un autre exercice</th><td>0,59 au moins</td></tr>
+        </tbody>
+      </table>
+      <p>Les deux groupes ne se touchent pas, mais ce n’est qu’une séance et qu’une personne. Quand la montre hésite, elle propose les exercices les plus probables et on choisit.</p>
+    </section>
+
+    <section>
+      <h2>Autour du compteur</h2>
+      <dl class="cartel">
+        <dt>iPhone</dt><dd>Expo et React Native, avec un module natif en Swift.</dd>
+        <dt>Montre</dt><dd>SwiftUI et Core Motion. L’enregistrement tourne sur sa propre file, rien ne peut l’arrêter.</dd>
+        <dt>Relecture</dt><dd>Chaque série se rejoue en 3D à partir du mouvement enregistré.</dd>
+        <dt>Données</dt><dd>Sur l’appareil et dans l’iCloud de la personne. Partager ses mouvements pour améliorer la montre reste un choix, demandé une fois.</dd>
+        <dt>Langues</dt><dd>Français, anglais, espagnol et italien.</dd>
+      </dl>
+      <div class="captures" tabindex="0" role="group" aria-label="Captures de l’app">
+        <img src="/portfolio/img/muscouns-seance.webp" width="560" height="1217" loading="lazy" alt="Une séance en cours : squat à la barre.">
+        <img src="/portfolio/img/muscouns-recuperation.webp" width="560" height="1217" loading="lazy" alt="Récupération des muscles, dessinée sur un corps de face et de dos.">
+        <img src="/portfolio/img/muscouns-courbe.webp" width="560" height="1217" loading="lazy" alt="Courbe du poids maximal au développé couché.">
+        <img src="/portfolio/img/muscouns-journal.webp" width="560" height="1217" loading="lazy" alt="Journal des séances passées.">
+      </div>
+      <a class="bouton clair" href="/portfolio/projets/liftmaster/">Projet suivant : LiftMaster</a>
+    </section>
+  </main>
+  <footer class="pied">
+    <p>Fabien Bounoir, Montpellier</p>
+    <button class="patte" type="button" aria-label="Appeler Milo"><svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor" aria-hidden="true"><ellipse cx="5" cy="11" rx="2.2" ry="3"/><ellipse cx="9.4" cy="6" rx="2.2" ry="3.2"/><ellipse cx="14.6" cy="6" rx="2.2" ry="3.2"/><ellipse cx="19" cy="11" rx="2.2" ry="3"/><path d="M12 11c3 0 6 4 6 7 0 2-1.500 3-3 3-1.200 0-2-.6-3-.6s-1.800.6-3 .6c-1.500 0-3-1-3-3 0-3 3-7 6-7z"/></svg></button>
+    <a href="mailto:bounoirfabien@gmail.com">Email</a>
+    <a href="https://www.linkedin.com/in/bouns/">LinkedIn</a>
+    <a href="https://github.com/FabienBounoir">GitHub</a>
+    <a href="https://github.com/FabienBounoir/portfolio">Code du site</a>
+  </footer>
+
+</body>
+</html>
