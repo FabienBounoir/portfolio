@@ -78,14 +78,22 @@ if (etapes.length) {
   const capable = () => large.matches && !calme && !navigator.connection?.saveData && (navigator.deviceMemory ?? 8) >= 4 && (navigator.hardwareConcurrency ?? 8) >= 4
     && !!document.createElement('canvas').getContext('webgl2', { failIfMajorPerformanceCaveat: true });
   let fin = null, enCours = false;
-  function eteindre() { corps.classList.remove('vivant'); scene.classList.remove('prete'); fin?.(); fin = null; scene.replaceChildren(); bouton.textContent = 'Animer en 3D'; suivreEtape(); }
+  /** La 3D change la hauteur des sections : celle qu'on lit reste à sa place, ou celle que le lien demande en arrivant (`#projets`). */
+  let ancre = performance.getEntriesByType('navigation')[0]?.type === 'navigate' && document.getElementById(location.hash.slice(1));
+  function animer(oui) {
+    const s = ancre || etapes.find((e) => e.dataset.plan === corps.dataset.etape), y = ancre ? 0 : s.getBoundingClientRect().top;
+    ancre = null;
+    corps.classList.toggle('vivant', oui);
+    scrollBy({ top: s.getBoundingClientRect().top - y, behavior: 'instant' });
+  }
+  function eteindre() { animer(false); scene.classList.remove('prete'); fin?.(); fin = null; scene.replaceChildren(); bouton.textContent = 'Animer en 3D'; suivreEtape(); }
   async function allumer() {
     if (enCours || fin) return;
     enCours = true;
     bouton.textContent = 'Chargement…';
     const canvas = document.createElement('canvas');
     scene.replaceChildren(canvas);
-    corps.classList.add('vivant');
+    animer(true);
     try {
       const { voyager } = await import('./voyage.js');
       fin = await voyager(canvas, etapes, () => { eteindre(); });
