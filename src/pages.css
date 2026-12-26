@@ -119,7 +119,10 @@ html:not(.nuit) .ile-nuit, .nuit .ile-jour { display: none; }
 .projet { display: grid; gap: 5rem; padding-block: 0 5rem; }
 .projet > section { display: grid; gap: 1.2rem; justify-items: start; }
 .projet .intro { gap: 1.5rem; }
-.projet .intro > [data-panneau] { display: grid; gap: 1.2rem; justify-items: start; }
+.projet .intro > [data-panneau] { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.2rem; justify-items: start; }
+/* à côté de la carte, le titre tient dans sa colonne au lieu de passer dessous */
+.projet .intro:not(:has(.decor)) > [data-panneau] { container-type: inline-size; }
+.projet .intro:not(:has(.decor)) h1 { font-size: min(clamp(3rem, 7.6vw, 7.4rem), 16.8cqi); }
 .bande { width: 100%; background: var(--plan); border-radius: 1.25rem; padding: clamp(1.25rem, 3vw, 2.5rem); display: grid; gap: 1.25rem; }
 .cartel { display: grid; grid-template-columns: max-content 1fr; gap: 0.35rem 1.5rem; }
 .cartel dt { font-weight: 700; }
