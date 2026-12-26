@@ -145,11 +145,9 @@ function bureau() {
   p.add(touches(0, -0.025, 0, 14, 4, 0.033, C.noir, 0.018));
   g.add(p, boite(0.6, 0.018, 0.21, '#d6d9dd', -0.2, H + 0.008, 0.2, 0.008), touches(-0.2, 0.2, 0, 15, 5, 0.0385, C.blanc, H + 0.026));
   g.add(boule(0.05, C.blanc, 0.24, H + 0.008, 0.2, 0.7, 0.5, 1.1));
-  // tasse, téléphone sur son socle, carnet, crayons, casque
+  // tasse, carnet, crayons, casque
   g.add(tour([[0, 0], [0.045, 0], [0.05, 0.01], [0.05, 0.11], [0.044, 0.11], [0.044, 0.02], [0, 0.02]], C.orange, -0.7, H, 0.3), tourner(piece(new THREE.TorusGeometry(0.03, 0.008, 8, 20), C.orange, -0.755, H + 0.058, 0.3), 0, 0), piece(new THREE.CircleGeometry(0.044, 24), '#3b2316', -0.7, H + 0.092, 0.3, -PI / 2));
-  const tel = groupe(-1, H, 0.24, boite(0.11, 0.015, 0.1, metal(), 0, 0, 0, 0.006), tourner(groupe(0, 0.012, 0.01, boite(0.105, 0.215, 0.011, C.noir, 0, 0, 0, 0.01), bloc(0.093, 0.2, 0.002, lueur('#7db9e8', 0.75), 0, 0.0075, 0.006), bloc(0.06, 0.02, 0.002, C.blanc, 0, 0.12, 0.0075)), -0.35));
-  tel.rotation.y = 0.35;
-  g.add(tel, tourner(boite(0.17, 0.018, 0.24, '#841932', 0.52, H, 0.32, 0.005), 0, 0.3), tourner(tube(0.005, 0.18, C.or, 0.55, H, 0.3, 0.005, 8), PI / 2, 0, 0.5));
+  g.add(tourner(boite(0.17, 0.018, 0.24, '#841932', 0.52, H, 0.32, 0.005), 0, 0.3), tourner(tube(0.005, 0.18, C.or, 0.55, H, 0.3, 0.005, 8), PI / 2, 0, 0.5));
   g.children.at(-1).position.y = H + 0.024;
   g.add(tube(0.045, 0.11, C.noir, 0.42, H, -0.3));
   [[C.bleu, 0.02], [C.orange, -0.02], [C.anis, 0]].forEach(([c, d], i) => g.add(tourner(tube(0.006, 0.2, c, 0.42 + d, H + 0.02, -0.3 + (i - 1) * 0.015, 0.006, 6), (i - 1) * 0.15, 0, -d * 7)));

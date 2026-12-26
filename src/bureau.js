@@ -63,8 +63,9 @@ async function ouvrir(nom) {
   lieu = nom;
   document.body.classList.add('ouvert');
   document.body.dataset.lieu = nom;
-  const { c, d, f } = LIEUX[nom], cible = new THREE.Vector3(...c);
-  voler(cible, cible.clone().add(new THREE.Vector3(...d).multiplyScalar(f ? 1 : etroit ? 1.7 : 1.2)), f && (etroit ? 74 : f));
+  const { c, d, f, z } = LIEUX[nom], cible = new THREE.Vector3(...c);
+  voler(cible, cible.clone().add(new THREE.Vector3(...d).multiplyScalar(f ? 1 : etroit ? 1.7 : 1.2)), f ? (etroit ? 74 : f) : etroit ? undefined : z);
+  if (nom === 'contact') monde.tel.recommencer();
   // Milo accompagne la visite, là où il a sa place
   monde.vie.suivre({ parcours: 'projets', contact: 'tamtrambus' }[nom] ?? nom);
   decaler();

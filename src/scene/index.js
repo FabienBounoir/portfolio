@@ -200,6 +200,51 @@ function robot() {
   return figerSurPlace(g);
 }
 
+/** Le téléphone du bureau : une conversation qui commence, message après message. */
+const MESSAGES = [[0.4, 0, ['Salut Fabien !']], [2.8, 0, ['On a un projet', 'd’app mobile.']], [5.6, 1, ['Raconte-moi !']], [8, 1, ['On en parle ?']]], CYCLE = 17; // [arrivée, de moi, lignes]
+function telephone() {
+  const l = 0.155, h = 0.315, socle = groupe(-2.56, 0.86, -1.81), g = groupe(0, 0.022, 0.012), galet = (w, k, r) => { const s = new THREE.Shape(), a = w / 2 - r, b = k / 2 - r; return s.absarc(a, b, r, 0, PI / 2).absarc(-a, b, r, PI / 2, PI).absarc(-a, -b, r, PI, 1.5 * PI).absarc(a, -b, r, 1.5 * PI, 2 * PI); };
+  let heure = 9; // où en est la conversation, en secondes : déjà complète au départ, l'écran n'est jamais vide
+  const coque = extruder(galet(l + 0.004, h + 0.004, 0.027), 0.008, mat('#3b3f46', { metalness: 0.8, roughness: 0.3 }), 0.003, 4), vitre = extruder(galet(l, h, 0.025), 0.001, mat('#050506', { roughness: 0.1 }));
+  coque.position.y = vitre.position.y = h / 2; vitre.position.z = 0.0075;
+  const e = ecran(l - 0.01, h - 0.01, 448, 15, (c, L, H) => {
+    const u = heure, arrive = (d) => { const x = Math.min(1, Math.max(0, (u - d) / 0.3)); return 1 - (1 - x) ** 3; };
+    c.clearRect(0, 0, L, H); c.save(); c.beginPath(); c.roundRect(0, 0, L, H, 62); c.clip();
+    c.fillStyle = '#fff'; c.fillRect(0, 0, L, H); c.fillStyle = '#f1f3f7'; c.fillRect(0, 0, L, 218);
+    c.fillStyle = '#0c0c0e'; c.beginPath(); c.roundRect(L / 2 - 62, 20, 124, 36, 18); c.fill();
+    c.font = police(28, 700); c.textAlign = 'left'; c.fillText(new Intl.DateTimeFormat('fr-FR', { hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Paris' }).format(), 44, 50);
+    c.beginPath(); c.roundRect(L - 88, 29, 44, 22, 7); c.fill();
+    c.fillStyle = '#ef7d00'; c.beginPath(); c.arc(L / 2, 118, 42, 0, 7); c.fill();
+    c.fillStyle = '#fff'; c.beginPath(); c.arc(L / 2, 106, 15, 0, 7); c.fill(); c.beginPath(); c.arc(L / 2, 150, 27, PI, 0); c.fill();
+    c.textAlign = 'center'; c.fillStyle = '#0c0c0e'; c.font = police(32, 800); c.fillText('Toi', L / 2, 202);
+    let y = 246;
+    c.textAlign = 'left'; c.font = police(41, 600);
+    for (const [d, moi, lignes] of MESSAGES) {
+      const a = arrive(d), w = Math.max(...lignes.map((x) => c.measureText(x).width)) + 54, k = lignes.length * 48 + 34;
+      if (moi && u > d - 1.5 && u < d) { // les trois points de celui qui écrit
+        c.fillStyle = '#d9e6fb'; c.beginPath(); c.roundRect(L - 146, y, 122, 68, 34); c.fill();
+        for (let i = 0; i < 3; i++) { c.fillStyle = `rgba(0,92,169,${0.35 + 0.65 * Math.max(0, Math.sin(u * 7 - i * 0.9))})`; c.beginPath(); c.arc(L - 113 + i * 28, y + 34, 9, 0, 7); c.fill(); }
+      }
+      if (!a) break;
+      c.save(); c.globalAlpha = a; c.translate(moi ? L - 24 : 24, y + k); c.scale(0.7 + 0.3 * a, 0.7 + 0.3 * a);
+      c.fillStyle = moi ? '#0a6fd1' : '#e6e8ed'; c.beginPath(); c.roundRect(moi ? -w : 0, -k, w, k, moi ? [34, 34, 8, 34] : [34, 34, 34, 8]); c.fill();
+      c.fillStyle = moi ? '#fff' : '#0c0c0e'; lignes.forEach((x, i) => c.fillText(x, (moi ? -w : 0) + 27, -k + 57 + i * 48)); c.restore();
+      y += (k + (d === 5.6 ? 10 : d === 2.8 ? 22 : 10)) * a;
+    }
+    c.fillStyle = '#f1f3f7'; c.beginPath(); c.roundRect(24, H - 112, L - 48, 66, 33); c.fill();
+    c.fillStyle = '#8b919c'; c.font = police(32, 500); c.fillText('Message', 50, H - 68);
+    c.fillStyle = '#0c0c0e'; c.beginPath(); c.roundRect(L / 2 - 75, H - 24, 150, 9, 5); c.fill(); c.restore();
+  }, { transparent: true, toneMapped: false });
+  e.position.set(0, h / 2, 0.0086);
+  g.add(figer(groupe(0, 0, 0, coque, vitre)), e);
+  g.rotation.x = -0.3;
+  socle.rotation.y = 0.35;
+  socle.add(g, figer(groupe(0, 0, 0, boite(0.13, 0.014, 0.12, metal(), 0, 0, 0, 0.006), boite(0.1, 0.016, 0.014, metal(), 0, 0.01, 0.028, 0.005), tourner(boite(0.05, 0.17, 0.01, metal(), 0, 0.01, -0.012, 0.004), -0.3))));
+  // il vibre un instant quand un message arrive
+  const anime = (t, dt, reel) => { const u = (heure = dt ? (heure + dt) % CYCLE : 9); e.userData.anime(t, dt, reel); g.rotation.z = MESSAGES.some(([d, moi]) => !moi && u > d && u < d + 0.35) ? Math.sin(t * 90) * 0.012 : 0; };
+  return { g: socle, anime, recommencer() { heure = 0; } };
+}
+
 function lampe() {
   const g = groupe(-2.62, 0.85, -2.28), l = laque(C.anis), ampoule = new THREE.MeshStandardMaterial({ color: '#fff3d0', emissive: '#ffdf9a', emissiveIntensity: 0 });
   g.add(tour([[0, 0], [0.09, 0], [0.09, 0.012], [0.02, 0.025], [0, 0.025]], l), tourner(tube(0.009, 0.34, l), 0, 0, 0.3), tourner(tube(0.009, 0.32, l), 0, 0, -0.62), boule(0.016, metal(), -0.1, 0.35, 0));
@@ -317,6 +362,9 @@ export async function creerScene({ trouver = () => {}, son = {} } = {}) {
   let nuitVue = 0, caresses = 0;
   anime.push((t, dt) => vie.animer(t, dt, camera, nuitVue));
   zone('milo', [0, 0, 0], [0.55, 0.6, 0.75], () => { vie.caresser(); son.ronron?.(); coeurs(); if (++caresses >= 3) trouver('milo'); }, (z) => { z.position.copy(milo.objet.position).y += 0.25; z.rotation.y = milo.objet.rotation.y; z.updateMatrixWorld(); });
+  const tel = telephone();
+  scene.add(tel.g);
+  anime.push(tel.anime);
   const lit = litiere();
   scene.add(lit.g);
   anime.push(lit.animer);
@@ -362,15 +410,15 @@ export async function creerScene({ trouver = () => {}, son = {} } = {}) {
   /** Tous les secrets trouvés : une rame dorée sur le réseau, et une couronne pour Milo. */
   function feter() { couronne.visible = true; chapeau.visible = false; rames[0].dorer(); }
 
-  return { scene, nuit, oeufs, vie, feter, animer(t, dt, reel, pos) { if (pos) camera.copy(pos); for (const f of anime) f(t, dt, reel); } };
+  return { scene, nuit, oeufs, vie, feter, tel, animer(t, dt, reel, pos) { if (pos) camera.copy(pos); for (const f of anime) f(t, dt, reel); } };
 }
 
-/** Points d'intérêt : où regarder (`c`), d'où (`d` : direction et recul), la zone cliquable (`b` : taille) et l'étiquette (`e`). */
+/** Points d'intérêt : où regarder (`c`), d'où (`d` : direction et recul), le champ sur grand écran (`z`), la zone cliquable (`b` : taille) et l'étiquette (`e`). */
 export const LIEUX = {
   tamtrambus: { c: [-1.35, 1.5, -2.2], d: [1.15, 0.55, 3.5], b: [1.45, 0.86, 0.3], e: [-1.7, 2.02, -2.2] },
   muscouns: { c: [1.62, 0.78, -1.2], d: [0.2, 1.65, 1.85], f: 60, b: [2.1, 2, 0.9], e: [2.45, 2.2, -1.3] },
   liftmaster: { c: [1.75, 0.8, 1.3], d: [1.9, 1.5, 4.2], b: [2.6, 1.7, 1.7], e: [2.2, 1.95, 1.35] },
   parcours: { c: [-3.4, 1.7, -0.4], d: [3.4, 0.5, 1.5], b: [0.3, 1.6, 1], e: [-3.4, 2.7, -0.55] },
   projets: { c: [-3.2, 1.5, 0.95], d: [4, 0.7, 1.7], b: [0.4, 1.3, 1.9], e: [-3.3, 2.75, 1.35] },
-  contact: { c: [-2.4, 0.98, -1.85], d: [0.9, 1.0, 2], b: [0.3, 0.3, 0.3], e: [-2.55, 1.16, -1.8] },
+  contact: { c: [-2.53, 1.01, -1.82], d: [0.5, 0.46, 1.26], z: 19, b: [0.3, 0.36, 0.3], e: [-2.55, 1.26, -1.8] },
 };
