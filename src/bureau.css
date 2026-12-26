@@ -42,6 +42,7 @@ body:not(.pret) #lieux { visibility: hidden; }
 #contenu [data-panneau], #contenu > section, #contenu > .propos { display: grid; gap: 1.1rem; justify-items: start; }
 #contenu .accroche { font-size: 1.2rem; line-height: 1.45; font-weight: 500; }
 #contenu .autres, #contenu .trajet { list-style: none; padding: 0; display: grid; gap: 1.3rem; }
+#contenu .autres { --bord-illus: calc(min(46vw, 560px) + 2.5vw); --large-illus: calc(95vw - min(46vw, 560px)); }
 #contenu .discret, #contenu .quand { color: var(--doux); font-size: 1rem; }
 #contenu .actions { display: flex; flex-wrap: wrap; gap: 0.6rem; }
 
