@@ -42,7 +42,7 @@ function rue() {
 }
 
 /** L'aqueduc Saint-Clément, « les Arceaux » : de grandes arches, et trois petites au-dessus de chacune. */
-function aqueduc() {
+export function aqueduc() {
   const L = 11.2, T = 5, w = L / T, s = profil([[-L / 2, 0], [L / 2, 0], [L / 2, 4.25], [-L / 2, 4.25]]);
   const arche = (x, l, y0, h) => { const p = new THREE.Path(); p.moveTo(x - l / 2, y0).lineTo(x - l / 2, y0 + h).absarc(x, y0 + h, l / 2, PI, 0, true).lineTo(x + l / 2, y0).lineTo(x - l / 2, y0); return p; };
   for (let i = 0; i < T; i++) {
@@ -56,15 +56,16 @@ function aqueduc() {
   return g;
 }
 
+export const pin = (x, z, s) => {
+  const a = groupe(x, SOL, z, cable([[0, 0, 0], [0.05, 0.6, 0.02], [-0.03, 1.25, 0], [0.02, 1.7, 0]], 0.06, mt('bois', '#7c5a3e'), 12), cable([[0, 1.2, 0], [0.2, 1.5, 0.05], [0.42, 1.72, 0.1]], 0.03, mt('bois', '#7c5a3e'), 8), cable([[0, 1.25, 0], [-0.2, 1.5, -0.05], [-0.38, 1.7, -0.1]], 0.03, mt('bois', '#7c5a3e'), 8));
+  for (const [r, X, Y, Z] of [[0.6, 0, 1.85, 0], [0.42, 0.5, 1.8, 0.14], [0.42, -0.46, 1.78, -0.12], [0.36, 0.1, 1.82, -0.42], [0.36, -0.08, 1.8, 0.44]]) a.add(feuillage(r, X < 0 ? '#44753c' : C.pin, X, Y, Z, 1, 0.45, 1));
+  a.scale.setScalar(s);
+  return a;
+};
+export const cypres = (x, z, s) => groupe(x, SOL, z, tube(0.04 * s, 0.25 * s, C.bois), feuillage(0.3 * s, C.cypres, 0, 1.12 * s, 0, 0.85, 3.4, 0.85));
+
 function jardin() {
   const g = groupe();
-  const pin = (x, z, s) => {
-    const a = groupe(x, SOL, z, cable([[0, 0, 0], [0.05, 0.6, 0.02], [-0.03, 1.25, 0], [0.02, 1.7, 0]], 0.06, mt('bois', '#7c5a3e'), 12), cable([[0, 1.2, 0], [0.2, 1.5, 0.05], [0.42, 1.72, 0.1]], 0.03, mt('bois', '#7c5a3e'), 8), cable([[0, 1.25, 0], [-0.2, 1.5, -0.05], [-0.38, 1.7, -0.1]], 0.03, mt('bois', '#7c5a3e'), 8));
-    for (const [r, X, Y, Z] of [[0.6, 0, 1.85, 0], [0.42, 0.5, 1.8, 0.14], [0.42, -0.46, 1.78, -0.12], [0.36, 0.1, 1.82, -0.42], [0.36, -0.08, 1.8, 0.44]]) a.add(feuillage(r, X < 0 ? '#44753c' : C.pin, X, Y, Z, 1, 0.45, 1));
-    a.scale.setScalar(s);
-    return a;
-  };
-  const cypres = (x, z, s) => groupe(x, SOL, z, tube(0.04 * s, 0.25 * s, C.bois), feuillage(0.3 * s, C.cypres, 0, 1.12 * s, 0, 0.85, 3.4, 0.85));
   g.add(pin(5.55, -3.6, 1.15), pin(-5.7, -3.9, 1), cypres(5.9, -5.2, 0.9), cypres(-5.95, 4.3, 0.75), cypres(-5.5, 4.7, 0.55), cypres(5.95, 1.4, 0.7), cypres(6, 2, 0.5));
   // lavandes et lauriers-roses
   for (let i = 0; i < 26; i++) { const x = 5.75 + hasard() * 0.45, z = 3.1 + hasard() * 1.5; g.add(feuillage(0.075, '#6f7f55', x, SOL + 0.05, z, 1, 0.9, 1)); for (let k = 0; k < 3; k++) g.add(tube(0.012, 0.14, '#8a72c4', x + hasard() * 0.1 - 0.05, SOL + 0.1, z + hasard() * 0.1 - 0.05, 0.006, 5)); }

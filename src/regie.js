@@ -4,16 +4,20 @@ import { calme, creerTheatre } from './theatre.js';
 
 /**
  * `plans` : { nom: { c: ce que l'on vise, d: d'où, l et h: la moitié de largeur et de hauteur qui doit tenir dans l'image } }.
- * `chaque(dt, outils)` est appelé à chaque image, une fois la caméra placée.
+ * `chaque(dt, monde)` est appelé à chaque image, avant de placer la caméra.
+ * `etiquettes` : des éléments de la page, accrochés aux points `monde.reperes`, dans le même ordre.
  */
-export async function filmer(canvas, { creer, plans, base, abandon, chaque = () => {} }) {
+export async function filmer(canvas, { creer, plans, base, abandon, etiquettes = [], chaque = () => {} }) {
   const th = await creerTheatre(canvas, { abandon, tolerance: 0.07, creer }), { camera, monde } = th, cadre = canvas.parentElement;
   camera.fov = 20;
+  const heure = th.etat.nuit ? 'nocturne' : 'diurne';
+  cadre.classList.add(heure); // le ciel suit l'heure de la scène, pas le thème de la page
   let L = 1, H = 1, plan = base, reste = 0, suite = [];
   const vue = { c: new THREE.Vector3(...plans[base].c), p: null }, but = new THREE.Vector3(), cible = new THREE.Vector3(), v = new THREE.Vector3(), souris = { x: 0, y: 0, sx: 0, sy: 0 };
   const mesurer = () => { L = cadre.clientWidth; H = cadre.clientHeight; th.taille(L, H); };
 
   th.chaque.push((dt) => {
+    chaque(dt, monde);
     if ((reste -= dt) <= 0) [plan, reste] = suite.shift() ?? [base, 0];
     const { c, d, l, h } = plans[plan], tan = Math.tan((camera.fov * Math.PI) / 360);
     // sur un écran étroit, les bords peuvent dépasser un peu : la scène reste lisible
@@ -30,7 +34,12 @@ export async function filmer(canvas, { creer, plans, base, abandon, chaque = () 
     camera.position.copy(vue.p).add(v.set(souris.sx * recul * 0.16, -souris.sy * recul * 0.07, 0));
     camera.lookAt(vue.c);
     camera.updateMatrixWorld();
-    chaque(dt, { camera, monde, L, H });
+    etiquettes.forEach((e, i) => {
+      v.copy(monde.reperes[i]).project(camera);
+      const demi = e.offsetWidth / 2 + 6; // l'étiquette reste entière dans l'image
+      e.style.translate = `${Math.min(L - demi, Math.max(demi, ((v.x + 1) / 2) * L))}px ${Math.min(H - 6, Math.max(e.offsetHeight + 6, ((1 - v.y) / 2) * H))}px`;
+      e.classList.toggle('dehors', Math.abs(v.x) > 1.05 || v.y > 1.15 || v.y < -1);
+    });
   });
 
   canvas.addEventListener('click', (e) => th.viser(e)?.agir());
@@ -56,6 +65,6 @@ export async function filmer(canvas, { creer, plans, base, abandon, chaque = () 
     montrer(...p) { if (!calme) { suite = p; reste = 0; } },
     /** Change de plan de base : la caméra s'y rend. */
     aller(nom) { base = nom; suite = []; reste = 0; },
-    detruire() { visible = false; document.removeEventListener('visibilitychange', cycle); th.detruire(); },
+    detruire() { visible = false; cadre.classList.remove(heure); document.removeEventListener('visibilitychange', cycle); th.detruire(); },
   };
 }

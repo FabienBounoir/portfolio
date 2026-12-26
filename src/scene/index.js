@@ -13,7 +13,8 @@ import { neon } from './neon.js';
 
 const vitres = [];
 
-function rame(ligne) {
+/** Un tram de la ligne 1, 2 ou 3 : cinq caisses, à `ecarts` du milieu ; `cote` : la matière des flancs, à éclairer la nuit. */
+export function rame(ligne) {
   const g = groupe(), caisses = [], noir = mat('#0f1722', { roughness: 0.12, metalness: 0.2 }), { unis, motif } = LIVREES[ligne], P = 384; // pixels par flanc
   const toile = (l, h, peindre) => { const cv = Object.assign(document.createElement('canvas'), { width: l, height: h }); peindre(cv.getContext('2d')); const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t; };
   // les cinq flancs côte à côte ; et la même chose, plus petite, pour ce qui s'allume
@@ -48,7 +49,7 @@ function rame(ligne) {
   }
   /** La livrée en or, pour qui a tout trouvé. */
   const dorer = () => { const or = '#eeb02c'; cote.map = flancs(false, or); cote.metalness = 0.35; for (const m of Object.values(peintures)) { Object.assign(m, { map: null, metalness: 0.6, roughness: 0.25, needsUpdate: true }); m.color.set(or); } };
-  return { g, caisses, ecarts: [1.02, 0.49, 0, -0.49, -1.02], dorer };
+  return { g, caisses, cote, ecarts: [1.02, 0.49, 0, -0.49, -1.02], dorer };
 }
 
 /* ---------- objets animés ---------- */

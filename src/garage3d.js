@@ -1,5 +1,4 @@
 // La scène de la page LiftMaster : les plans de la caméra et les étiquettes. Chargée seulement quand on s'en approche.
-import * as THREE from 'three';
 import { calme } from './theatre.js';
 import { filmer } from './regie.js';
 import { creerAtelier } from './scene/atelier.js';
@@ -11,18 +10,4 @@ const PLANS = {
 };
 
 /** `etiquettes` : les éléments à accrocher au serveur et aux trois écrans, dans cet ordre. */
-export function monter(canvas, garage, etiquettes, abandon) {
-  const v = new THREE.Vector3();
-  return filmer(canvas, {
-    abandon, plans: PLANS, base: 'tout', creer: creerAtelier(garage, calme),
-    chaque(dt, { camera, monde, L, H }) {
-      garage.avancer(dt);
-      etiquettes.forEach((e, i) => {
-        v.copy(monde.reperes[i]).project(camera);
-        const demi = e.offsetWidth / 2 + 6; // l'étiquette reste entière dans l'image
-        e.style.translate = `${Math.min(L - demi, Math.max(demi, ((v.x + 1) / 2) * L))}px ${Math.max(e.offsetHeight + 6, ((1 - v.y) / 2) * H)}px`;
-        e.classList.toggle('dehors', Math.abs(v.x) > 1.05 || v.y > 1.15 || v.y < -1);
-      });
-    },
-  });
-}
+export const monter = (canvas, garage, etiquettes, abandon) => filmer(canvas, { abandon, etiquettes, plans: PLANS, base: 'tout', creer: creerAtelier(garage, calme), chaque: garage.avancer });

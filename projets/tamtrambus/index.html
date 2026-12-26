@@ -5,6 +5,7 @@
   <title>TamTramBus : trams et bus de Montpellier en temps réel</title>
   <meta name="description" content="Suivre les trams et bus de Montpellier en direct : comment TamTramBus transforme l’open data de TaM (GTFS, temps réel) en carte fluide et mesurée sur le terrain.">
   <script type="module" src="/src/accueil.js"></script>
+  <script type="module" src="/src/tram.js"></script>
   <script type="application/ld+json">{"@context": "https://schema.org", "@type": "MobileApplication", "name": "TamTramBus", "applicationCategory": "TravelApplication", "description": "Suivre les trams et bus de Montpellier en direct : comment TamTramBus transforme l’open data de TaM (GTFS, temps réel) en carte fluide et mesurée sur le terrain.", "author": {"@id": "https://fabienbounoir.github.io/portfolio/#moi"}, "operatingSystem": "iOS", "url": "https://apps.apple.com/app/id6842184258"}</script>
 </head>
 <body class="page" data-etape="tamtrambus">
@@ -14,7 +15,7 @@
       <div data-panneau>
         <h1>TamTramBus</h1>
         <p class="accroche">Les trams et les bus de Montpellier en temps réel, à partir des données ouvertes de la métropole. Une app iPhone, une carte 3D sur le web et un module pour mon miroir connecté.</p>
-        <p>Un véhicule donne sa position une fois par minute environ, avec du retard. Entre deux relevés, l’app avance le tram le long de la voie, à la vitesse que cette ligne tient d’habitude à cet endroit.</p>
+        <p>Un véhicule donne sa position une fois par minute environ, avec du retard. Entre deux relevés, la carte 3D avance le tram le long de la voie, à la vitesse que cette ligne tient d’habitude à cet endroit.</p>
         <p>Pour vérifier, j’ai pris le tram avec un enregistreur GPS, puis comparé ma vraie position à celle affichée, seconde par seconde.</p>
         <div class="actions">
           <a class="bouton" href="https://tamtrambus.bounsbot.com/live/">Ouvrir la carte 3D</a>
@@ -25,6 +26,31 @@
         <div><canvas id="reseau" role="img" aria-label="Carte en direct des trams de Montpellier"></canvas></div>
         <p class="releve discret" id="releve">Lecture des positions…</p>
         <p class="discret">Les gros points sont les trams et le bustram, les petits les bus. Les positions viennent de mon serveur, toutes les 20 secondes.</p>
+      </div>
+    </section>
+
+    <section>
+      <h2>Où est vraiment le tram ?</h2>
+      <p>Le même tram, trois fois. Au fond, la dernière position reçue : elle saute d’un relevé à l’autre. Au milieu, le vrai. Devant, celui de la carte 3D, qui devine la suite. Coupe les données pour voir combien de temps elle tient.</p>
+      <div class="bande">
+        <div class="garage" id="ligne">
+          <div class="atelier">
+            <div class="poste" id="recu"><strong>Dernière position reçue</strong> <span></span></div>
+            <div class="poste" id="reel"><strong>En vrai</strong> <span></span></div>
+            <div class="poste" id="carte"><strong>Sur la carte</strong> <span></span></div>
+          </div>
+        </div>
+        <fieldset class="reglages">
+          <legend class="discret">Ligne</legend>
+          <label><input type="radio" name="ligne" value="1" checked> 1</label>
+          <label><input type="radio" name="ligne" value="2"> 2</label>
+          <label><input type="radio" name="ligne" value="3"> 3</label>
+        </fieldset>
+        <div class="reglages"><button class="bouton" id="couper-donnees" type="button">Couper les données</button></div>
+        <p id="etat"></p>
+        <p class="discret" id="moyenne"></p>
+        <p class="discret">C’est une simulation : une minute y dure quatre secondes. Le vrai tram a un rythme irrégulier que la carte ne connaît pas, et chaque relevé met 40 secondes à arriver. En ville, l’écart est plus grand : mes mesures sont un peu plus bas.</p>
+        <p class="hors-ecran" id="annonce" role="status"></p>
       </div>
     </section>
 

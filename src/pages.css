@@ -175,8 +175,10 @@ html:not(.nuit) .ile-nuit, .nuit .ile-jour { display: none; }
 .salle.vivant { background: #2b3038; }
 .garage.vivant { background: linear-gradient(light-dark(#a9d0ee, #0b1331), light-dark(#e6f1f8, #26356e) 60%); }
 .vivant canvas { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; transition: opacity 0.6s; touch-action: pan-y; }
+.diurne { color-scheme: light; }
+.nocturne { color-scheme: dark; }
 .pret canvas { opacity: 1; }
-.vivant .atelier { position: absolute; inset: 0; display: block; pointer-events: none; opacity: 0; transition: opacity 0.6s 0.2s; }
+.vivant .atelier { color: var(--encre); position: absolute; inset: 0; display: block; pointer-events: none; opacity: 0; transition: opacity 0.6s 0.2s; }
 .pret .atelier { opacity: 1; }
 .vivant .atelier > * { position: absolute; left: 0; top: 0; width: max-content; display: flex; align-items: center; gap: 0.45em; border: 0; border-radius: 99px; padding: 0.4em 0.85em 0.3em; font-size: 0.95rem; line-height: 1.2; transform: translate(-50%, -100%); transition: opacity 0.25s; }
 .vivant .atelier > *::before { content: ''; width: 0.6em; height: 0.6em; margin-top: -0.12em; border-radius: 50%; background: var(--etat); }
@@ -184,6 +186,10 @@ html:not(.nuit) .ile-nuit, .nuit .ile-jour { display: none; }
 .vivant .atelier > :is([data-etat='ok'], [data-etat='marche']) span { display: none; }
 .vivant .atelier .dehors { opacity: 0; }
 .vivant .atelier .pont { clip-path: inset(50%); min-height: 0; } /* les ponts se voient ; leur texte reste pour les lecteurs d'écran */
+.atelier > #recu:not([data-etat='perdu']) { --etat: var(--l2); }
+.atelier > #carte:not([data-etat='perdu']) { --etat: var(--l1); }
+#ligne .atelier span { font-variant-numeric: tabular-nums; }
+.hors-ecran { position: absolute; clip-path: inset(50%); }
 #journal { list-style: none; padding: 0; height: 8.2rem; overflow: hidden; font-size: 1rem; color: var(--doux); }
 #journal li:first-child { color: var(--encre); font-weight: 600; }
 
