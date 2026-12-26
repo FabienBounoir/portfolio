@@ -22,22 +22,24 @@
 
     <section>
       <h2>Débranche le serveur</h2>
-      <p>Cette simulation suit le vrai comportement : cinq essais, puis une recherche sur le réseau jusqu’à retrouver le Raspberry Pi. Les délais sont raccourcis.</p>
+      <p>Les voitures arrivent, le serveur leur donne un pont. Arrache sa prise : chaque écran garde sa dernière image, essaie cinq fois, puis cherche le Raspberry Pi sur le réseau jusqu’à le retrouver. Les délais sont raccourcis.</p>
       <div class="bande">
+        <div class="garage" id="garage">
+          <div class="atelier">
+            <div class="serveur" id="serveur"><strong>Raspberry Pi</strong> <span></span></div>
+            <div class="poste"><strong>Télé de l’atelier</strong> <span></span></div>
+            <div class="poste"><strong>PC d’accueil</strong> <span></span></div>
+            <div class="poste"><strong>Tablette</strong> <span></span></div>
+            <div class="pont"><strong>Pont 1</strong> <span></span></div>
+            <div class="pont"><strong>Pont 2</strong> <span></span></div>
+            <div class="pont"><strong>Pont 3</strong> <span></span></div>
+          </div>
+        </div>
         <div class="actions">
-          <button class="bouton" id="ajouter">Ajouter une voiture</button>
-          <button class="bouton clair" id="couper">Débrancher le serveur</button>
+          <button class="bouton" id="debrancher">Débrancher le serveur</button>
+          <button class="bouton clair" id="ajouter">Ajouter une voiture</button>
         </div>
-        <div class="atelier">
-          <div class="serveur" id="serveur"><strong>Raspberry Pi</strong><span></span></div>
-          <div class="poste"><strong>Télé de l’atelier</strong><span></span></div>
-          <div class="poste"><strong>PC d’accueil</strong><span></span></div>
-          <div class="poste"><strong>Tablette</strong><span></span></div>
-          <div class="pont"><strong>Pont 1</strong><span></span></div>
-          <div class="pont"><strong>Pont 2</strong><span></span></div>
-          <div class="pont"><strong>Pont 3</strong><span></span></div>
-        </div>
-        <ul id="journal" aria-live="polite" aria-label="Journal de l’atelier"></ul>
+        <ul id="journal" aria-label="Journal de l’atelier"></ul>
       </div>
     </section>
 

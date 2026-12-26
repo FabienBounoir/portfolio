@@ -237,7 +237,7 @@ function salle() {
   return g;
 }
 
-const pneu = (x, y, z) => { const p = groupe(x, y, z, piece(new THREE.TorusGeometry(0.13, 0.062, 14, 36), mat('#22252a', { roughness: 0.95 }), 0, 0, 0, PI / 2)); for (let i = 0; i < 22; i++) { const a = (i / 22) * 2 * PI, k = bloc(0.012, 0.075, 0.018, '#15171a', Math.cos(a) * 0.19, -0.0375, Math.sin(a) * 0.19); k.rotation.y = -a; p.add(k); } return p; };
+export const pneu = (x, y, z) => { const p = groupe(x, y, z, piece(new THREE.TorusGeometry(0.13, 0.062, 14, 36), mat('#22252a', { roughness: 0.95 }), 0, 0, 0, PI / 2)); for (let i = 0; i < 22; i++) { const a = (i / 22) * 2 * PI, k = bloc(0.012, 0.075, 0.018, '#15171a', Math.cos(a) * 0.19, -0.0375, Math.sin(a) * 0.19); k.rotation.y = -a; p.add(k); } return p; };
 
 function garage() {
   const g = groupe(2.15, 0, 1.35), or = laque(C.orange);
@@ -266,8 +266,8 @@ function garage() {
 
 export const tonneau = (x, y, z, s) => { const r = groupe(x, y, z, tourner(piece(new THREE.TorusGeometry(0.118, 0.045, 14, 36), mat('#1d2024', { roughness: 0.95 })), 0), tourner(tube(0.1, 0.07, metal('#d5d9de', 0.3)), PI / 2)); r.children[1].position.set(0, 0, 0); for (let i = 0; i < 5; i++) { const a = (i / 5) * 2 * PI; r.add(tourner(tube(0.026, 0.074, C.noir, 0, 0, 0, 0.026, 10), PI / 2)); r.children.at(-1).position.set(Math.cos(a) * 0.058, Math.sin(a) * 0.058, 0); } r.add(tourner(tube(0.018, 0.082, C.gris), PI / 2)); r.children.at(-1).position.set(0, 0, 0); return r; };
 
-/** Petite citadine : profil découpé, puis épaissi. */
-export function voiture() {
+/** Petite citadine : profil découpé, puis épaissi. `nue` : sans roues ni bras de pont, pour l'atelier où tout ça bouge. */
+export function voiture(nue = false) {
   const g = groupe(2.2, 0.1, 1.35), c = laque('#3f8fcf'), v = mat('#131c28', { roughness: 0.08, metalness: 0.3 });
   const s = new THREE.Shape();
   s.moveTo(-0.74, 0.17).lineTo(-0.655, 0.12).absarc(-0.47, 0.12, 0.165, PI, 0, true).lineTo(0.305, 0.12).absarc(0.47, 0.12, 0.165, PI, 0, true).lineTo(0.73, 0.13);
@@ -279,6 +279,7 @@ export function voiture() {
     for (const [a, b] of [[[-0.7, 0.43], [-0.53, 0.69]], [[-0.16, 0.42], [-0.17, 0.7]], [[0.39, 0.42], [0.11, 0.68]]]) { const l = Math.hypot(b[0] - a[0], b[1] - a[1]), m = bloc(0.035, l, 0.02, c, 0, 0, 0); m.position.set((a[0] + b[0]) / 2, (a[1] + b[1]) / 2, z * 0.278); m.rotation.z = Math.atan2(a[0] - b[0], b[1] - a[1]); g.add(m); }
     g.add(bloc(0.004, 0.24, 0.004, '#1f4f78', -0.16, 0.16, z * 0.336), bloc(0.08, 0.014, 0.012, metal(), -0.08, 0.36, z * 0.34), bloc(0.08, 0.014, 0.012, metal(), -0.44, 0.36, z * 0.34), boite(0.06, 0.05, 0.05, c, 0.27, 0.44, z * 0.35, 0.015), bloc(0.78, 0.03, 0.01, C.noir, 0, 0.115, z * 0.334));
     g.add(boule(0.055, lueur('#fff3cf', 0.9), 0.735, 0.31, z * 0.235, 0.6, 0.7, 1.1), bloc(0.02, 0.1, 0.07, lueur('#e23b32', 0.8), -0.785, 0.32, z * 0.25));
+    if (nue) continue;
     for (const x of [-0.47, 0.47]) g.add(tonneau(x, 0.12, z * 0.285, z));
     g.add(boite(0.34, 0.035, 0.05, C.noir, -0.28, 0.05, z * 0.36, 0.01), boite(0.34, 0.035, 0.05, C.noir, 0.16, 0.05, z * 0.36, 0.01), boite(0.12, 0.07, 0.24, C.noir, 0, 0.03, z * 0.48, 0.01)); // bras du pont
   }

@@ -1,72 +1,65 @@
 import './pages.css';
-import './oeufs.js';
+import { son } from './oeufs.js';
+import { creerGarage } from './garage.js';
 
 const $ = (s) => document.querySelector(s), $$ = (s) => [...document.querySelectorAll(s)];
-const attendre = (s) => new Promise((r) => setTimeout(r, s * 1000));
-const VOITURES = ['Clio, 2 pneus avant', 'Golf, géométrie', '208, 4 pneus hiver', 'Yaris, crevaison', 'Kangoo, équilibrage', 'Fiat 500, 4 pneus'];
-const ponts = [null, null, null], file = [];
-let branche = true, prochaine = 0;
+const journal = $('#journal'), cadre = $('#garage'), serveur = $('#serveur'), postes = $$('.poste'), ponts = $$('.pont');
+let geste = -1e9, scene = null, vide = 0;
 
-const texte = (el, t) => (el.querySelector('span').textContent = t);
-function noter(t) {
-  const li = document.createElement('li');
-  li.textContent = t;
-  $('#journal').prepend(li);
-  while ($('#journal').children.length > 5) $('#journal').lastChild.remove();
-}
+const garage = creerGarage({
+  noter(t) {
+    // le lecteur d'écran n'annonce que les suites d'un geste, pas la vie normale de l'atelier
+    journal.ariaLive = performance.now() - geste < 20000 ? 'polite' : 'off';
+    journal.prepend(Object.assign(document.createElement('li'), { textContent: t }));
+    while (journal.children.length > 5) journal.lastChild.remove();
+  },
+});
 
+const ecrire = (el, classe, t) => { if (el.dataset.etat !== classe) { el.dataset.etat = classe; } const s = el.querySelector('span'); if (s.textContent !== t) s.textContent = t; };
 function afficher() {
-  // Serveur coupé : les écrans gardent la dernière image reçue.
-  $('#serveur').classList.toggle('coupe', !branche);
-  texte($('#serveur'), !branche ? 'Débranché' : file.length ? `En marche, ${file.length} en attente : ${file.join(' ; ')}` : 'En marche, personne en attente');
-  $('#couper').textContent = branche ? 'Débrancher le serveur' : 'Rebrancher le serveur';
-  $('#ajouter').disabled = !branche;
-  $$('.pont').forEach((el, i) => {
-    el.classList.toggle('pris', !!ponts[i]);
-    texte(el, ponts[i] ?? 'Libre');
-  });
+  const n = garage.file().length, { serveur: s } = garage;
+  ecrire(serveur, s, s === 'coupe' ? 'Débranché' : s === 'demarre' ? 'Redémarre' : n ? `En marche, ${n} en attente` : 'En marche');
+  garage.postes.forEach((p, i) => ecrire(postes[i], p.etat, { ok: 'Connecté', perdu: `Connexion perdue, essai ${p.essai} sur 5`, cherche: 'Cherche le Raspberry Pi' }[p.etat]));
+  garage.ponts.forEach((v, i) => ecrire(ponts[i], v ? 'pris' : 'libre', v ? `${v.nom}, ${v.travail.toLowerCase()}` : 'Libre'));
+  const bouton = $('#debrancher'), t = s === 'coupe' ? 'Rebrancher le serveur' : 'Débrancher le serveur';
+  if (bouton.textContent !== t) bouton.textContent = t;
+  $('#ajouter').disabled = s !== 'marche' || garage.complet();
 }
 
-/** Le serveur attribue la file aux ponts libres, dans l'ordre d'arrivée. */
-function attribuer() {
-  for (let i; file.length && (i = ponts.indexOf(null)) >= 0; ) {
-    const v = (ponts[i] = file.shift());
-    noter(`${v} : pont ${i + 1}.`);
-    travailler(i, 9 + Math.random() * 6);
-  }
-  afficher();
-}
-async function travailler(i, reste) {
-  while (reste > 0) { await attendre(0.5); if (branche) reste -= 0.5; }
-  noter(`Pont ${i + 1} libéré.`);
-  ponts[i] = null;
-  attribuer();
-}
-
-async function vivre(poste, nom, decalage) {
-  const mettre = (classe, t) => { poste.className = `poste ${classe}`; texte(poste, t); };
-  for (;;) {
-    mettre('', 'Connecté');
-    while (branche) await attendre(0.2);
-    await attendre(decalage);
-    for (let n = 1; n <= 5 && !branche; n++) { mettre('perdu', `Connexion perdue, essai ${n} sur 5`); await attendre(0.7); }
-    if (!branche) noter(`${nom} : cinq essais ratés, recherche sur le réseau.`);
-    while (!branche) { mettre('cherche', 'Cherche le Raspberry Pi sur le réseau'); await attendre(0.3); }
-    await attendre(0.6 + decalage);
-    if (branche) noter(`${nom} : serveur retrouvé, écran à jour.`);
-  }
-}
-
-$('#ajouter').onclick = () => {
-  file.push(VOITURES[prochaine++ % VOITURES.length]);
-  attribuer();
-};
-$('#couper').onclick = () => {
-  branche = !branche;
-  noter(branche ? 'Raspberry Pi : démarré, état relu sur le disque.' : 'Raspberry Pi : débranché.');
+const basculer = garage.basculer;
+garage.basculer = () => { // le bouton et le Raspberry Pi de la scène passent tous les deux par ici
+  geste = performance.now();
+  basculer();
+  scene?.montrer(...(garage.serveur === 'coupe' ? [['pi', 2.4], ['tele', 4.6]] : [['pi', 2.2], ['tele', 2.6]]));
   afficher();
 };
+$('#debrancher').onclick = () => { son.clic?.(); garage.basculer(); };
+$('#ajouter').onclick = () => { geste = performance.now(); garage.ajouter(); afficher(); };
 
-$$('.poste').forEach((p, i) => vivre(p, p.querySelector('strong').textContent, i * 0.35));
-file.push(VOITURES[prochaine++], VOITURES[prochaine++]);
-attribuer();
+// Sans 3D, c'est cette horloge qui fait vivre le garage ; avec, c'est chaque image de la scène.
+setInterval(() => {
+  if (!scene) garage.avancer(0.1);
+  // le garage ne reste jamais vide longtemps
+  vide = garage.serveur === 'marche' && garage.voitures.length < 4 ? vide + 0.1 : 0;
+  if (vide > 3) { vide = 0; garage.ajouter(); }
+  afficher();
+}, 100);
+afficher();
+
+/** La scène remplace le schéma si la machine sait faire de la 3D ; ses textes deviennent des étiquettes. */
+async function allumer() {
+  const canvas = document.createElement('canvas');
+  canvas.setAttribute('aria-hidden', 'true');
+  cadre.prepend(canvas);
+  cadre.classList.add('vivant');
+  const eteindre = () => { scene?.detruire(); scene = null; canvas.remove(); cadre.classList.remove('vivant', 'pret'); };
+  try {
+    const { monter } = await import('./garage3d.js');
+    scene = await monter(canvas, garage, [serveur, ...postes], eteindre);
+    cadre.classList.add('pret');
+  } catch (e) { console.warn('3D indisponible :', e); eteindre(); }
+}
+if (!navigator.connection?.saveData && document.createElement('canvas').getContext('webgl2')) {
+  const vigie = new IntersectionObserver(([e]) => { if (e.isIntersecting) { vigie.disconnect(); allumer(); } }, { rootMargin: '900px' });
+  vigie.observe(cadre);
+}

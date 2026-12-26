@@ -15,8 +15,8 @@ export const nuitDehors = heure < 8 || heure >= 18 ? 1 : 0;
 /** Les réglages auxquels la machine s'est arrêtée la dernière fois : inutile de saccader à chaque visite pour les retrouver. */
 const memoire = { lire() { try { const m = JSON.parse(localStorage.getItem('qualite')); return m && Date.now() - m.le < 7 * 864e5 ? m : null; } catch { return null; } }, noter(m) { try { localStorage.setItem('qualite', JSON.stringify({ ...m, le: Date.now() })); } catch { /* stockage bloqué */ } } };
 
-/** Lève une erreur si WebGL manque : à la page de proposer autre chose. `abandon` : la machine ne suit pas, même au plus bas. */
-export async function creerTheatre(canvas, { abandon, reglage } = {}) {
+/** Lève une erreur si WebGL manque : à la page de proposer autre chose. `abandon` : la machine ne suit pas, même au plus bas. `creer` : la scène à jouer. */
+export async function creerTheatre(canvas, { abandon, reglage, creer = creerScene } = {}) {
   const rendu = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' });
   rendu.setClearColor(0, 0);
   rendu.shadowMap.enabled = true;
@@ -24,12 +24,12 @@ export async function creerTheatre(canvas, { abandon, reglage } = {}) {
   rendu.debug.checkShaderErrors = import.meta.env.DEV; // la vérification force à attendre chaque ombrage
   rendu.toneMapping = THREE.NeutralToneMapping;
   await Promise.race([document.fonts.load('700 20px "Overpass Variable"'), new Promise((r) => setTimeout(r, 1500))]);
-  const monde = await creerScene({ trouver, son }), { scene } = monde;
+  const monde = await creer({ trouver, son }), { scene } = monde;
   await souffler();
   const pmrem = new THREE.PMREMGenerator(rendu);
   scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
   pmrem.dispose();
-  if (complet()) monde.feter(); else quandComplet(monde.feter);
+  if (monde.feter) { if (complet()) monde.feter(); else quandComplet(monde.feter); }
 
   const camera = new THREE.PerspectiveCamera(28, 1, 0.3, 90), tactile = matchMedia('(pointer: coarse)').matches;
   // peu de cœurs, ou puce graphique intégrée : on commence léger au lieu de saccader d'abord
@@ -108,7 +108,7 @@ export async function creerTheatre(canvas, { abandon, reglage } = {}) {
 
   return {
     THREE, rendu, camera, monde, etat, chaque, taille, viser, preparer,
-    jouer() { if (marche) return; marche = true; avant = performance.now(); arrets = [suivre(), suivreStation()]; rendu.setAnimationLoop(image); },
+    jouer() { if (marche) return; marche = true; avant = performance.now(); arrets = creer === creerScene ? [suivre(), suivreStation()] : []; rendu.setAnimationLoop(image); },
     pauser() { if (!marche) return; marche = false; arrets.forEach((f) => f()); rendu.setAnimationLoop(null); },
     figer(t) { temps = t; numero = 0; image(performance.now()); },
     detruire() { this.pauser(); chaine?.dispose(); rendu.dispose(); },
