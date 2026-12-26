@@ -1,6 +1,7 @@
 // Milo. Corps sculpté par distances (des volumes qui fondent les uns dans les autres), maillé au chargement,
 // puis attaché à un squelette : il marche, s'assoit, s'allonge et dort.
 import * as THREE from 'three';
+import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
 // nom : [parent, position debout]
@@ -16,16 +17,17 @@ const noms = Object.keys(OS);
 const pos = (n) => V(...OS[n].slice(1));
 // volumes : [os, a, b, rayon a, rayon b, aplati en x]
 const VOLUMES = [
-  ['bassin', V(0, 0.3, -0.18), V(0, 0.295, -0.08), 0.118, 0.122, 0.98], ['dos', V(0, 0.295, -0.08), V(0, 0.29, 0.03), 0.122, 0.12, 0.98], ['poitrail', V(0, 0.29, 0.03), V(0, 0.3, 0.15), 0.12, 0.1, 0.95],
-  ['cou', V(0, 0.32, 0.17), V(0, 0.42, 0.25), 0.082, 0.078, 1], ['tete', V(0, 0.468, 0.262), V(0, 0.462, 0.285), 0.088, 0.084, 1.12], ['tete', V(0.02, 0.427, 0.35), V(-0.02, 0.427, 0.35), 0.027, 0.027, 1],
-  ['tete', V(0, 0.408, 0.338), V(0, 0.404, 0.32), 0.022, 0.026, 1], ['tete', V(0, 0.486, 0.325), V(0, 0.449, 0.366), 0.019, 0.012, 1], ['tete', V(0.044, 0.436, 0.29), V(-0.044, 0.436, 0.29), 0.046, 0.046, 1],
+  ['bassin', V(0, 0.297, -0.18), V(0, 0.288, -0.08), 0.124, 0.137, 1], ['dos', V(0, 0.288, -0.08), V(0, 0.283, 0.03), 0.137, 0.134, 1], ['poitrail', V(0, 0.285, 0.03), V(0, 0.302, 0.15), 0.134, 0.11, 0.97],
+  ['cou', V(0, 0.325, 0.16), V(0, 0.42, 0.245), 0.096, 0.086, 1], ['tete', V(0, 0.47, 0.258), V(0, 0.461, 0.284), 0.087, 0.083, 1.14],
+  ['tete', V(0.021, 0.428, 0.349), V(-0.021, 0.428, 0.349), 0.029, 0.029, 1], ['tete', V(0, 0.407, 0.338), V(0, 0.402, 0.315), 0.023, 0.03, 1], ['tete', V(0, 0.488, 0.322), V(0, 0.451, 0.366), 0.022, 0.0135, 1],
+  ['tete', V(0.054, 0.434, 0.282), V(-0.054, 0.434, 0.282), 0.05, 0.05, 1],
 ];
 for (const [c, s] of [['G', 1], ['D', -1]]) VOLUMES.push(
-  [`av${c}1`, V(s * 0.062, 0.27, 0.13), V(s * 0.068, 0.15, 0.142), 0.062, 0.038, 1], [`av${c}2`, V(s * 0.068, 0.15, 0.142), V(s * 0.068, 0.045, 0.148), 0.037, 0.03, 1], [`av${c}3`, V(s * 0.068, 0.03, 0.15), V(s * 0.068, 0.026, 0.185), 0.031, 0.029, 0.95],
-  [`ar${c}1`, V(s * 0.062, 0.27, -0.17), V(s * 0.078, 0.18, -0.13), 0.09, 0.062, 0.85], [`ar${c}2`, V(s * 0.08, 0.16, -0.13), V(s * 0.08, 0.085, -0.2), 0.048, 0.03, 1], [`ar${c}3`, V(s * 0.08, 0.08, -0.205), V(s * 0.08, 0.035, -0.19), 0.029, 0.027, 1], [`ar${c}4`, V(s * 0.08, 0.029, -0.19), V(s * 0.08, 0.026, -0.14), 0.03, 0.029, 0.95],
+  [`av${c}1`, V(s * 0.062, 0.27, 0.13), V(s * 0.068, 0.15, 0.142), 0.066, 0.042, 1], [`av${c}2`, V(s * 0.068, 0.15, 0.142), V(s * 0.068, 0.045, 0.148), 0.041, 0.033, 1], [`av${c}3`, V(s * 0.068, 0.034, 0.152), V(s * 0.068, 0.03, 0.188), 0.035, 0.034, 1.06],
+  [`ar${c}1`, V(s * 0.062, 0.27, -0.17), V(s * 0.078, 0.18, -0.13), 0.1, 0.068, 0.85], [`ar${c}2`, V(s * 0.08, 0.16, -0.13), V(s * 0.08, 0.085, -0.2), 0.05, 0.032, 1], [`ar${c}3`, V(s * 0.08, 0.08, -0.205), V(s * 0.08, 0.035, -0.19), 0.029, 0.027, 1], [`ar${c}4`, V(s * 0.08, 0.032, -0.19), V(s * 0.08, 0.03, -0.14), 0.033, 0.033, 1.04],
 );
 const q = ['q1', 'q2', 'q3', 'q4', 'q5'].map(pos);
-q.forEach((p, i) => VOLUMES.push([`q${i + 1}`, i ? p : V(0, 0.33, -0.23), q[i + 1] ?? V(0, 0.4, -0.655), 0.036 - i * 0.0015, 0.0345 - i * 0.0015, 1]));
+q.forEach((p, i) => VOLUMES.push([`q${i + 1}`, i ? p : V(0, 0.33, -0.23), q[i + 1] ?? V(0, 0.4, -0.655), 0.041 - i * 0.002, 0.039 - i * 0.002, 1]));
 
 const plats = VOLUMES.map(([os, a, b, ra, rb, e]) => ({ os: noms.indexOf(os), ax: a.x, ay: a.y, az: a.z, dx: b.x - a.x, dy: b.y - a.y, dz: b.z - a.z, l2: a.distanceToSquared(b) || 1e-9, ra, dr: rb - ra, e, mou: /^(q|a.[GD][34])/.test(os) ? 0.018 : os === 'tete' ? 0.024 : 0.045 }));
 function distance(v, x, y, z) {
@@ -91,47 +93,58 @@ const PELAGE = /* glsl */ `
                mix(mix(h3(i + vec3(0,0,1)), h3(i + vec3(1,0,1)), f.x), mix(h3(i + vec3(0,1,1)), h3(i + vec3(1,1,1)), f.x), f.y), f.z); }
   float bande(float x, float l) { return smoothstep(l, l + .28, sin(x)); }
   vec3 milo(vec3 p) {
-    float ax = abs(p.x), flou = n3(p * 22.), poil = n3(p * vec3(260., 90., 90.));
-    vec3 roux = vec3(.72, .285, .07), sombre = vec3(.43, .125, .025), clair = vec3(.86, .50, .21), creme = vec3(.96, .86, .70);
-    float tete = smoothstep(.355, .385, p.y + (p.z - .2) * .25) * smoothstep(.17, .2, p.z);
-    float r = 0.;
-    vec3 c = roux;
-    // flancs : rayures courbes, estompées vers le ventre
-    float flanc = smoothstep(.17, .27, p.y) * (1. - tete) * step(-.27, p.z);
-    r = max(r, flanc * .5 * bande(p.z * 78. + ax * 22. + flou * 4.2, .3));
-    r = max(r, (1. - tete) * step(-.27, p.z) * smoothstep(.05, .0, ax) * smoothstep(.36, .4, p.y) * .75);
-    // pattes baguées
-    float patte = smoothstep(.2, .15, p.y) * step(-.3, p.z) * smoothstep(.02, .04, ax);
-    r = max(r, patte * .6 * bande(p.y * 118. + flou * 1.6, .3) * smoothstep(.05, .08, p.y));
-    c = mix(c, clair, patte * .5);
-    // queue annelée
+    float ax = abs(p.x), flou = n3(p * 20.), grain = n3(p * vec3(240., 240., 60.)), meche = n3(p * vec3(90., 90., 26.));
+    vec3 roux = vec3(.53, .212, .062), sombre = vec3(.30, .088, .02), clair = vec3(.76, .43, .18), creme = vec3(.90, .74, .55), blanche = vec3(.95, .89, .81);
+    float tete = smoothstep(.355, .39, p.y + (p.z - .2) * .25) * smoothstep(.16, .2, p.z), corps = (1. - tete) * step(-.27, p.z), r = 0.;
+    // dos soutenu, flancs plus clairs
+    vec3 c = mix(roux, clair, corps * smoothstep(.34, .17, p.y) * .55);
+    // flancs : tigrures fines et cassées, fondues dans le poil ; une raie sombre le long du dos
+    float trame = bande(p.z * 88. + ax * 30. + flou * 5., .1) * (.55 + .45 * smoothstep(.35, .6, n3(p * vec3(14., 26., 14.))));
+    r = max(r, corps * smoothstep(.15, .26, p.y) * .52 * trame);
+    r = max(r, corps * smoothstep(.055, .01, ax) * smoothstep(.36, .41, p.y) * .7);
+    // colliers sur le poitrail
+    r = max(r, corps * smoothstep(.16, .2, p.z) * .42 * bande(p.y * 92. + ax * 34. + flou * 3., .25));
+    // pattes baguées, plus claires à l'intérieur
+    float patte = smoothstep(.2, .14, p.y) * step(-.3, p.z) * smoothstep(.02, .04, ax);
+    c = mix(c, clair, patte * .6);
+    c = mix(c, creme, patte * smoothstep(.075, .045, ax) * .6);
+    r = max(r, patte * .55 * bande(p.y * 112. + flou * 2., .3) * smoothstep(.055, .085, p.y));
+    // queue annelée, bout foncé
     float queue = smoothstep(-.27, -.31, p.z) * step(.3, p.y);
-    c = mix(c, clair, queue * .35);
-    r = max(r, queue * .85 * bande(p.z * 74. + flou, .1));
-    // tête : le M du front, puis les joues
-    float front = tete * smoothstep(.485, .505, p.y);
-    float m = 1. - smoothstep(.004, .0085, abs(ax - .012 - smoothstep(.5, .56, p.y) * .008));
-    m = max(m, 1. - smoothstep(.004, .008, abs(ax - .036 - (p.y - .5) * .12)));
-    m = max(m, 1. - smoothstep(.004, .008, abs(ax - .06 - (p.y - .5) * .25)));
-    r = max(r, front * m * .95);
-    float joue = tete * smoothstep(.062, .08, ax) * smoothstep(.375, .4, p.y) * (1. - smoothstep(.47, .5, p.y));
-    r = max(r, joue * .7 * bande(p.y * 150. + p.z * 60. + flou * 2., .2));
-    c = mix(c, clair, tete * .25 + front * .15);
-    // clair autour des yeux et du museau
-    c = mix(c, creme, tete * step(.29, p.z) * .75 * (1. - smoothstep(.013, .023, length(vec2(ax - .042, (p.y - .468) * .8)))));
-    vec3 q = (p - vec3(0., .413, .352)) / vec3(.05, .034, .045);
-    r *= 1. - smoothstep(1.25, .9, length(q)) * tete;
-    c = mix(c, vec3(.98, .95, .9), smoothstep(1.2, .8, length(q)) * tete);
-    c = mix(c, roux * 1.08, tete * smoothstep(.016, .008, ax) * smoothstep(.435, .45, p.y) * smoothstep(.33, .36, p.z));
-    // poitrail blanc, ventre et bouts de pattes crème
-    vec3 b = (p - vec3(.008, .315, .235)) / vec3(.042, .062, .05);
-    float blanc = smoothstep(1.15, .75, length(b) + (flou - .5) * .4);
-    r *= 1. - blanc;
-    c = mix(c, vec3(.98, .95, .9), blanc);
-    c = mix(c, creme, smoothstep(.215, .175, p.y) * smoothstep(.06, .02, ax) * step(-.24, p.z) * (1. - tete) * .85);
-    c = mix(c, creme, smoothstep(.05, .03, p.y) * .75);
+    c = mix(c, clair, queue * .3);
+    r = max(r, queue * .72 * max(bande(p.z * 66. + flou * 1.4, .05), smoothstep(-.6, -.63, p.z)));
+    // tête : le M du front, qui file vers la nuque
+    float front = tete * smoothstep(.489, .507, p.y), onde = (flou - .5) * .006, m = 1. - smoothstep(.0028, .0068, abs(ax - .009 - smoothstep(.5, .56, p.y) * .006 + onde));
+    m = max(m, 1. - smoothstep(.003, .007, abs(ax - .0265 - (p.y - .5) * .1 + onde)));
+    m = max(m, 1. - smoothstep(.003, .0075, abs(ax - .045 - (p.y - .5) * .2 - onde)));
+    m = max(m, 1. - smoothstep(.003, .0075, abs(ax - .065 - (p.y - .5) * .3 + onde)));
+    r = max(r, front * m * .9);
+    // joues : le trait qui part du coin de l'œil, puis les volutes
+    float joue = tete * smoothstep(.06, .076, ax);
+    r = max(r, joue * .85 * (1. - smoothstep(.003, .008, abs(p.y - .463 + (.3 - p.z) * .22 + onde))));
+    r = max(r, joue * .6 * (1. - smoothstep(.003, .009, abs(length(vec2(p.y - .452, (p.z - .262) * .8)) - .034 + onde))) * step(p.y, .462));
+    c = mix(c, clair, tete * .22 + joue * smoothstep(.47, .42, p.y) * .4);
+    // lunettes crème autour des yeux
+    vec2 o = vec2(ax - .043, (p.y - .467) * .86);
+    c = mix(c, creme, tete * step(.28, p.z) * .85 * (1. - smoothstep(.019, .029, length(o))));
+    // museau et menton blancs, arête du nez rousse
+    vec3 q = (p - vec3(0., .413, .35)) / vec3(.056, .032, .05);
+    float museau = smoothstep(1.25, .75, length(q) + (meche - .5) * .25) * tete;
+    r *= 1. - museau;
+    c = mix(c, blanche, museau);
+    c = mix(c, roux, tete * smoothstep(.017, .009, ax) * smoothstep(.44, .456, p.y) * smoothstep(.325, .35, p.z) * .9);
+    // plastron et ventre crème, au bord effiloché
+    vec3 b = (p - vec3(.004, .325, .235)) / vec3(.05, .075, .06);
+    float plastron = smoothstep(1.25, .5, length(b) + (meche - .5) * .3) * (1. - tete);
+    r *= 1. - plastron * .9;
+    c = mix(c, mix(creme, blanche, .6), plastron * .9);
+    c = mix(c, creme, smoothstep(.2, .155, p.y + (meche - .5) * .03) * smoothstep(.085, .04, ax) * corps * .8);
+    // bouts de pattes, avec les doigts dessinés
+    c = mix(c, creme, smoothstep(.062, .036, p.y) * (1. - tete) * .8);
+    float bout = p.z > 0. ? smoothstep(.196, .206, p.z) : smoothstep(-.132, -.122, p.z), doigt = abs(abs(ax - (p.z > 0. ? .072 : .083)) - .0105);
+    r = max(r, bout * smoothstep(.058, .05, p.y) * (1. - smoothstep(.001, .0034, doigt)) * .75);
     c = mix(c, sombre, r);
-    return c * (.86 + .28 * poil);
+    return c * (.74 + .3 * grain + .24 * meche);
   }`;
 
 const lisse = (t) => t * t * (3 - 2 * t);
@@ -139,11 +152,39 @@ const lisse = (t) => t * t * (3 - 2 * t);
 // Poses : hauteur du bassin, puis rotations [x, y, z] par os.
 const deux = (o) => Object.fromEntries(Object.entries(o).flatMap(([k, [x, y = 0, z = 0]]) => (/^a[vr]\d/.test(k) ? [[k.replace(/(\d)/, 'G$1'), [x, y, z]], [k.replace(/(\d)/, 'D$1'), [x, -y, -z]]] : [[k, [x, y, z]]])));
 const POSES = {
-  debout: { h: 0.3, ...deux({ q1: [0.5], q2: [0.35], q3: [0.2], q4: [-0.15], q5: [-0.3] }) },
-  assis: { h: 0.132, z: -0.04, ...deux({ bassin: [-0.72], dos: [0.02], poitrail: [0.16], cou: [0.3], tete: [0.3], av1: [0.54], av2: [0.02], av3: [0], ar1: [-0.68], ar2: [1.62], ar3: [-1.55], ar4: [1.33], q1: [0.62, 0.7], q2: [0.12, 0.6], q3: [0, 0.6], q4: [0, 0.55], q5: [0, 0.5] }) },
+  debout: { h: 0.3, ...deux({ q1: [0.72], q2: [0.42], q3: [0.16], q4: [-0.35], q5: [-0.55] }) },
+  // en l'air : il s'étire vers le haut, puis tend les pattes avant pour se recevoir
+  monte: { h: 0.3, ...deux({ bassin: [-0.5], dos: [0.06], poitrail: [0.06], cou: [0.12], tete: [0.2], av1: [-0.95], av2: [0.75], av3: [0.5], ar1: [0.75], ar2: [-0.55], ar3: [0.5], ar4: [0.5], q1: [-0.2], q2: [0.15], q3: [0.15] }) },
+  descend: { h: 0.3, ...deux({ bassin: [0.42], dos: [-0.05], poitrail: [-0.05], cou: [-0.25], tete: [-0.1], av1: [-0.8], av2: [0.1], av3: [0.3], ar1: [-0.6], ar2: [1.0], ar3: [-0.8], ar4: [0.5], q1: [0.7], q2: [0.3], q3: [0.1] }) },
+  assis: { h: 0.132, z: 0.045, ...deux({ bassin: [-0.57], dos: [0.02], poitrail: [0.01], cou: [0.3], tete: [0.3], av1: [0.54], av2: [0.02], av3: [0], ar1: [-0.68], ar2: [1.62], ar3: [-1.55], ar4: [1.33], q1: [-0.49, 0.44, 0.44], q2: [0.24, 0.74, 0.7], q3: [0.28, 0.67, 0.31], q4: [0.05, 0.5, 0.06], q5: [0.16, 0.35, 0.02] }) },
   couche: { h: 0.122, ...deux({ bassin: [0], dos: [0], poitrail: [-0.05], cou: [-0.06], tete: [0.05], av1: [-1.02, 0, 0.08], av2: [-0.46], av3: [1.3], ar1: [-0.95, 0, 0.3], ar2: [1.75], ar3: [-1.55], ar4: [0.75], q1: [-0.62, 0.8], q2: [0.25, 0.75], q3: [0.1, 0.6], q4: [0, 0.5], q5: [0, 0.45] }) },
-  dort: { h: 0.115, ...deux({ bassin: [0, -0.35], dos: [0, 0.72], poitrail: [0.08, 0.66], cou: [0.62, 0.62], tete: [0.42, 0.4, 0.22], av1: [-0.9, 0, 0.1], av2: [1.7], av3: [0.2], ar1: [-1, 0, 0.25], ar2: [1.75], ar3: [-1.5], ar4: [0.75], q1: [-0.62, -0.85], q2: [0.2, -0.75], q3: [0.12, -0.6], q4: [0.06, -0.5], q5: [0, -0.45] }) },
+  dort: { h: 0.115, ...deux({ bassin: [0, -0.35], dos: [0, 0.72], poitrail: [0.08, 0.66], cou: [0.62, 0.62], tete: [0.42, 0.4, 0.22], av1: [-0.9, 0, 0.1], av2: [1.7], av3: [0.2], ar1: [-1, 0, 0.25], ar2: [1.75], ar3: [-1.5], ar4: [0.75], q1: [-0.62, -1.05], q2: [0.2, -0.85], q3: [0.12, -0.75], q4: [0.06, -0.7], q5: [0, -0.6] }) },
 };
+
+/* ---------- la marche : on pose le pied au sol, et la patte s'y adapte ---------- */
+
+const entre = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
+const mele = (a, b, t) => a + (b - a) * t;
+/** L'allure pour une vitesse : foulée (m), part du temps au sol, et de la marche (0) au trot (1). */
+export function allure(v) {
+  const trot = entre(0.6, 1.05, v);
+  return { foulee: 0.13 + 0.12 * Math.min(1, v / 0.7), sol: mele(0.64, 0.52, trot), trot };
+}
+/** Où est un pied à l'instant u du cycle : au sol il recule à la vitesse exacte du corps, puis se lève et revient devant. */
+function pas(u, { foulee: f, sol }, haut) {
+  u -= Math.floor(u);
+  if (u < sol) { const s = u / sol; return { z: f / 2 - f * s, y: 0, sol: s, air: 0 }; }
+  const s = (u - sol) / (1 - sol), m = (-f * (1 - sol)) / sol, s2 = s * s, s3 = s2 * s;
+  return { z: (2 * s3 - 3 * s2 + 1) * (-f / 2) + (s3 - 2 * s2 + s) * m + (3 * s2 - 2 * s3) * (f / 2) + (s3 - s2) * m, y: haut * Math.sin(Math.PI * s ** 0.8), sol: 1, air: s };
+}
+/** Deux segments qui rejoignent un point (y, z) : angles de chacun. `sens` : coude vers l'arrière (1), genou vers l'avant (-1). */
+function plier(u0, v0, y, z, sens) {
+  const l1 = Math.hypot(...u0), l2 = Math.hypot(...v0), D = Math.hypot(y, z), d = Math.min(Math.max(D, Math.abs(l1 - l2) + 0.004), l1 + l2 - 0.0008);
+  const a = Math.atan2(z, y) + sens * Math.acos((l1 * l1 + d * d - l2 * l2) / (2 * l1 * d)), b = Math.atan2((z * d) / D - l1 * Math.sin(a), (y * d) / D - l1 * Math.cos(a));
+  return [tour(a - Math.atan2(u0[1], u0[0])), tour(b - Math.atan2(v0[1], v0[0]))];
+}
+const tour = (a) => Math.atan2(Math.sin(a), Math.cos(a));
+const segment = (a, b) => [OS[b][2] - OS[a][2], OS[b][3] - OS[a][3]];
 
 export function creerMilo() {
   const { P, F, voisins } = mailler(0.0125), n = P.length / 3;
@@ -170,8 +211,10 @@ export function creerMilo() {
     s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute vec3 repos; varying vec3 vRepos;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvRepos = repos;');
     s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\nvarying vec3 vRepos;${PELAGE}`)
       .replace('#include <color_fragment>', 'diffuseColor.rgb = milo(vRepos);')
+      // le poil accroche la lumière : la surface n'est jamais lisse
+      .replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\nvec3 pp = vRepos * vec3(150., 150., 42.);\nnormal = normalize(normal + (vec3(n3(pp), n3(pp + 17.), n3(pp + 41.)) - .5) * .5);')
       // un liseré de lumière dans les poils
-      .replace('#include <opaque_fragment>', 'outgoingLight += diffuseColor.rgb * pow(1. - saturate(dot(normal, normalize(vViewPosition))), 3.) * .35 * (ambientLightColor + .15);\n#include <opaque_fragment>');
+      .replace('#include <opaque_fragment>', 'outgoingLight += diffuseColor.rgb * pow(1. - saturate(dot(normal, normalize(vViewPosition))), 2.6) * .5 * (ambientLightColor + .15);\n#include <opaque_fragment>');
   };
 
   const os = {}, racine = new THREE.Group();
@@ -194,97 +237,158 @@ export function creerMilo() {
   /** Le point de la peau le plus en avant, à cet endroit du visage. */
   const peau = (x, y) => { let z = 0.5; for (let i = 0, d; i < 60 && (d = champ(x, y, z)) > 0.0003; i++) z -= d * 0.7; return z; };
   const std = (c, o) => new THREE.MeshStandardMaterial({ color: c, roughness: 0.85, ...o });
+  const teinter = (g, f) => {
+    const a = g.attributes.position, c = new THREE.Color(), t = [];
+    for (let i = 0; i < a.count; i++) f(c, a.getX(i), a.getY(i), a.getZ(i)).toArray(t, 3 * i);
+    return g.setAttribute('color', new THREE.Float32BufferAttribute(t, 3));
+  };
+  const C = (h) => new THREE.Color(h), teintes = { dos: C('#b8692c'), pointe: C('#9a5120'), rose: C('#dc9c88'), creme: C('#f3dfc6') };
+  const poils = []; // moustaches et duvet des oreilles, réunis en une pièce
+  const trait = (a, b, c, r) => new THREE.TubeGeometry(new THREE.QuadraticBezierCurve3(a, b, c), 7, r, 4);
   const oreille = (s) => {
-    const forme = (w, h, d) => {
-      const g = new THREE.ConeGeometry(w, h, 20, 6, true);
+    const forme = (w, h, d, f) => {
+      const g = new THREE.ConeGeometry(w, h, 20, 7, true);
       g.scale(1, 1, d).translate(0, h / 2, 0);
-      const a = g.attributes.position; // les bords s'arrondissent et la pointe part un peu vers l'arrière
-      for (let i = 0; i < a.count; i++) { const y = a.getY(i) / h; a.setX(i, a.getX(i) * (1 + 0.32 * Math.sin(y * Math.PI))); a.setZ(i, a.getZ(i) - y * y * 0.012); }
+      const a = g.attributes.position; // les bords s'arrondissent, la pointe est mousse et part un peu vers l'arrière
+      for (let i = 0; i < a.count; i++) { const y = a.getY(i) / h; a.setX(i, a.getX(i) * (1 + 0.42 * Math.sin(y * Math.PI))); a.setY(i, a.getY(i) - Math.max(0, y - 0.85) * h * 0.5); a.setZ(i, a.getZ(i) - y * y * 0.014); }
       g.computeVertexNormals();
-      return g;
+      return teinter(g, (c, x, y) => f(c, y / h));
     };
-    const o = new THREE.Group();
-    const dos = new THREE.Mesh(forme(0.044, 0.098, 0.42), std('#cf7a2c', { side: THREE.DoubleSide })), creux = new THREE.Mesh(forme(0.035, 0.08, 0.3), std('#eab09a', { side: THREE.DoubleSide }));
-    creux.position.set(0, 0.004, 0.0085);
+    const o = new THREE.Group(), peinte = std('#fff', { side: THREE.DoubleSide, vertexColors: true });
+    const dos = new THREE.Mesh(forme(0.043, 0.094, 0.45, (c, y) => c.lerpColors(teintes.dos, teintes.pointe, y * y)), peinte), creux = new THREE.Mesh(forme(0.036, 0.081, 0.34, (c, y) => c.lerpColors(teintes.creme, teintes.rose, Math.min(1, y * 2.4))), peinte);
+    creux.position.set(0, 0.003, 0.0085);
     dos.castShadow = true;
-    const duvet = new THREE.Mesh(forme(0.014, 0.05, 0.4), std('#fbeedd'));
-    duvet.position.set(-s * 0.014, 0, 0.018);
-    o.add(dos, creux, duvet);
-    o.position.set(s * 0.057, 0.517, 0.255);
-    o.rotation.set(-0.08, s * 0.38, -s * 0.36);
+    o.add(dos, creux);
+    o.position.set(s * 0.061, 0.513, 0.255);
+    o.rotation.set(-0.06, s * 0.42, -s * 0.4);
+    o.updateMatrix();
+    for (let i = 0; i < 9; i++) { // le duvet part du bord intérieur et s'ouvre en éventail
+      const u = i / 8, x = -s * (0.03 - u * 0.045);
+      poils.push(trait(V(x, 0.004, 0.016), V(x * 0.7 + s * 0.004, 0.022 + 0.012 * Math.sin(u * 3), 0.025), V(x * 0.35 + s * u * 0.012, 0.045 + 0.014 * Math.sin(u * 3.1), 0.016), 0.0011).applyMatrix4(o.matrix));
+    }
     return o;
   };
   const oreilles = [oreille(1), oreille(-1)];
+  const contour = std('#3b2013'), paupiere = std('#c58a4e'), pupille = { value: 0.4 };
+  // l'œil : doré près de la pupille, vert ensuite, cerné de vert sombre, avec les fibres de l'iris
+  const oeil = std('#fff', { roughness: 0.07 });
+  oeil.onBeforeCompile = (s) => {
+    s.uniforms.pupille = pupille;
+    s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vOeil;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvOeil = position / .0188;');
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vOeil; uniform float pupille;').replace('#include <color_fragment>', `
+      float d = length(vOeil.xy), fibre = .88 + .16 * sin(atan(vOeil.y, vOeil.x) * 34.) * sin(atan(vOeil.y, vOeil.x) * 13. + 1.);
+      vec3 iris = mix(vec3(.60, .47, .10), vec3(.33, .41, .12), smoothstep(.2, .62, d)) * fibre;
+      iris = mix(iris, vec3(.07, .11, .03), smoothstep(.72, .95, d));
+      diffuseColor.rgb = mix(vec3(.004), iris, smoothstep(.92, 1.06, length(vOeil.xy / vec2(mix(.17, .6, pupille), mix(.66, .7, pupille)))));`);
+  };
   const yeux = [1, -1].map((s) => {
     const o = new THREE.Group();
-    const iris = new THREE.Mesh(new THREE.SphereGeometry(0.0185, 24, 16), std('#a8893f', { roughness: 0.12 }));
-    const pup = new THREE.Mesh(new THREE.SphereGeometry(0.0142, 20, 14), std('#0b0a0a', { roughness: 0.05 }));
-    pup.scale.set(0.8, 1, 0.5);
-    pup.position.z = 0.0125;
-    const reflet = new THREE.Mesh(new THREE.SphereGeometry(0.0034, 8, 8), new THREE.MeshBasicMaterial({ color: '#fff' }));
-    reflet.position.set(0.0045, 0.006, 0.019);
+    const iris = new THREE.Mesh(new THREE.SphereGeometry(0.0188, 28, 20), oeil);
+    const reflet = new THREE.Mesh(new THREE.SphereGeometry(0.0031, 8, 8), new THREE.MeshBasicMaterial({ color: '#fff' }));
+    reflet.position.set(0.0055, 0.0065, 0.0175);
+    const cerne = new THREE.Mesh(new THREE.SphereGeometry(0.0212, 24, 16), contour);
+    cerne.position.z = -0.0062;
     // paupière : une coquille rousse qui descend
-    const paup = new THREE.Mesh(new THREE.SphereGeometry(0.0205, 20, 10, 0, 7, 0, Math.PI / 2), std('#c9782f'));
-    o.add(iris, pup, reflet, paup);
-    o.scale.set(1.16, 0.98, 0.8);
-    o.position.set(s * 0.042, 0.468, peau(s * 0.042, 0.468) - 0.0085);
-    o.rotation.set(0, s * 0.42, s * 0.2);
+    const paup = new THREE.Mesh(new THREE.SphereGeometry(0.0207, 24, 12, 0, 7, 0, Math.PI / 2), paupiere);
+    o.add(cerne, iris, reflet, paup);
+    o.scale.set(1.2, 0.98, 0.78);
+    o.position.set(s * 0.043, 0.467, peau(s * 0.043, 0.467) - 0.0078);
+    o.rotation.set(0, s * 0.42, s * 0.24);
     o.userData.paup = paup;
     return o;
   });
-  const truffe = new THREE.Mesh(new THREE.SphereGeometry(0.0105, 16, 12), std('#c4685a', { roughness: 0.45 }));
+  const truffe = new THREE.Mesh(new THREE.SphereGeometry(0.0105, 16, 12), std('#b9665a', { roughness: 0.42 }));
   truffe.scale.set(1.25, 0.8, 0.7);
   truffe.position.set(0, 0.449, peau(0, 0.449) + 0.001);
-  const trait = (a, b, c, r) => new THREE.TubeGeometry(new THREE.QuadraticBezierCurve3(a, b, c), 8, r, 4);
   // la bouche : un trait sous la truffe, puis deux petites babines qui remontent
   const lev = (x, y) => V(x, y, peau(x, y) + 0.0006), brun = std('#7d4334'), bouche = new THREE.Group();
   bouche.add(new THREE.Mesh(trait(lev(0, 0.442), lev(0, 0.437), lev(0, 0.431), 0.0012), brun));
   for (const s of [1, -1]) bouche.add(new THREE.Mesh(trait(lev(0, 0.431), lev(s * 0.01, 0.42), lev(s * 0.021, 0.4275), 0.0012), brun));
-  const moustaches = new THREE.Group(), blanc = new THREE.MeshBasicMaterial({ color: '#f4ead9' });
-  for (const s of [1, -1]) for (let i = 0; i < 5; i++) moustaches.add(new THREE.Mesh(trait(V(s * 0.03, 0.434 - i * 0.004, peau(0.03, 0.434 - i * 0.004)), V(s * 0.09, 0.45 - i * 0.012, 0.37), V(s * (0.155 - i * 0.006), 0.442 - i * 0.022, 0.33), 0.0008), blanc));
+  for (const s of [1, -1]) {
+    for (let i = 0; i < 6; i++) { const y = 0.436 - (i % 3) * 0.007, x = 0.026 + (i > 2 ? 0.009 : 0); poils.push(trait(V(s * x, y, peau(x, y)), V(s * 0.1, y + 0.02 - i * 0.007, 0.375 - i * 0.004), V(s * (0.182 - i * 0.007), y + 0.004 - i * 0.012, 0.325 - i * 0.006), 0.00075)); }
+    for (let i = 0; i < 2; i++) poils.push(trait(V(s * 0.04, 0.488, peau(0.04, 0.488)), V(s * (0.05 + i * 0.01), 0.514, 0.35), V(s * (0.064 + i * 0.02), 0.532 - i * 0.01, 0.342), 0.0005)); // sourcils
+  }
+  const moustaches = new THREE.Mesh(mergeGeometries(poils), new THREE.MeshBasicMaterial({ color: '#f4ead9' }));
   T.add(...oreilles, ...yeux, truffe, bouche, moustaches);
 
   /* pose : on glisse de l'une à l'autre */
   const cible = {}, actuel = {};
   for (const k of noms) actuel[k] = V(0, 0, 0), cible[k] = V(0, 0, 0);
-  let h = 0.3, dz = 0, pose = 'debout', phase = 0, clin = 2, ferme = 0;
-  const regard = V(0, 0, 0);
-  /** @param o { pose, vitesse (m/s), lacet et tangage voulus de la tête, sec : sans transition } */
+  let h = 0.3, dz = 0, pose = 'debout', cycle = 0, marche = 0, ancre = 0, clin = 2, ferme = 0;
+  const regard = V(0, 0, 0), M = new THREE.Matrix4(), W = V();
+  /** @param o { pose, vitesse (m/s), lacet et tangage voulus de la tête, nuit (0 à 1), sec : sans transition } */
   function animer(t, dt, o) {
     pose = o.pose;
-    const p = POSES[pose], marche = Math.min(1, (o.vitesse ?? 0) / 0.25), k = o.sec ? 1 : 1 - Math.exp(-dt * 5.5);
+    const vit = pose === 'debout' ? o.vitesse ?? 0 : 0, al = allure(vit), avance = vit > 0.01 ? 1 : 0;
+    const p = POSES[pose], k = o.sec ? 1 : 1 - Math.exp(-dt * (pose === 'monte' || pose === 'descend' ? 13 : 5.5));
     for (const n of noms) cible[n].set(...(p[n] ?? [0, 0, 0]));
-    phase += dt * (3 + (o.vitesse ?? 0) * 13);
-    if (pose === 'debout' && marche > 0.02) {
-      [['avG', 0], ['arD', 0.35], ['avD', Math.PI], ['arG', Math.PI + 0.35]].forEach(([n, d]) => {
-        const s = Math.sin(phase + d), leve = Math.max(0, Math.cos(phase + d));
-        cible[n + 1].x += -s * 0.5 * marche;
-        cible[n + 2].x += (n[1] === 'v' ? leve * 0.75 : -leve * 0.1 + s * 0.12) * marche;
-        cible[n + 3].x += (n[1] === 'v' ? -leve * 0.2 : leve * 0.45) * marche;
-      });
-      cible.dos.y += Math.sin(phase) * 0.06 * marche;
-      cible.bassin.z += Math.sin(phase) * 0.035 * marche;
-    }
+    marche = o.sec ? avance : THREE.MathUtils.damp(marche, avance, 9, dt);
+    ancre = o.sec ? +(pose === 'assis') : THREE.MathUtils.damp(ancre, +(pose === 'assis'), 8, dt); // assis, les quatre pieds restent posés
+    cycle += (dt * vit * al.sol) / al.foulee; // la cadence découle de la vitesse : les pieds ne glissent pas
+    // ordre des appuis : arrière gauche, avant gauche, arrière droit, avant droit ; au trot, les diagonales ensemble
+    const T = 2 * Math.PI, a = cycle * T, retard = mele(0.25, 0.5, al.trot), bras = Math.cos(a - retard * T), hanche = Math.cos(a);
+    cible.bassin.y -= 0.09 * hanche * marche; cible.dos.y += 0.09 * hanche * marche;
+    cible.poitrail.y -= 0.08 * bras * marche; cible.cou.y += 0.08 * bras * marche;
+    const roulis = 0.05 * Math.cos(a - 0.32 * T) * marche;
+    cible.bassin.z += roulis; cible.dos.z -= roulis * 1.5; cible.poitrail.z += roulis * 0.5;
+    cible.poitrail.x += 0.02 * Math.cos(2 * a) * marche;
+    cible.cou.x += (0.24 - 0.02 * Math.cos(2 * a)) * marche; cible.tete.x -= 0.2 * marche;
+    for (let i = 0; i < 5; i++) cible[`q${i + 1}`].y += 0.1 * Math.sin(a - i * 0.75) * marche;
     const souffle = Math.sin(t * (pose === 'dort' ? 1.5 : 2.4)) * 0.012;
     cible.dos.x += souffle;
-    ['q1', 'q2', 'q3', 'q4', 'q5'].forEach((n, i) => { cible[n].y += Math.sin(t * 1.5 - i * 0.65) * (pose === 'dort' ? 0.02 : 0.13); });
+    ['q1', 'q2', 'q3', 'q4', 'q5'].forEach((n, i) => { cible[n].y += Math.sin(t * 1.5 - i * 0.65) * (pose === 'dort' ? 0.02 : 0.13 - 0.09 * marche); });
     if (pose !== 'dort') {
       regard.x = THREE.MathUtils.damp(regard.x, THREE.MathUtils.clamp(o.tangage ?? 0, -0.45, 0.5), 5, dt);
       regard.y = THREE.MathUtils.damp(regard.y, THREE.MathUtils.clamp(o.lacet ?? 0, -1.1, 1.1), 5, dt);
       cible.tete.x += regard.x * 0.6; cible.tete.y += regard.y * 0.6;
       cible.cou.x += regard.x * 0.4; cible.cou.y += regard.y * 0.4;
     }
-    for (const n of noms) { actuel[n].lerp(cible[n], n[0] === 'a' && marche ? Math.min(1, dt * 14) : k); os[n].rotation.set(actuel[n].x, actuel[n].y, actuel[n].z, 'YXZ'); }
+    // la colonne suit la foulée de près, le reste glisse d'une pose à l'autre
+    for (const n of noms) { actuel[n].lerp(cible[n], n[0] === 'a' || o.sec ? k : Math.max(k, marche * Math.min(1, dt * 14))); os[n].rotation.set(actuel[n].x, actuel[n].y, actuel[n].z, 'YXZ'); }
     h += (p.h - h) * k;
     dz += ((p.z ?? 0) - dz) * k;
-    os.bassin.position.set(0, h + Math.abs(Math.sin(phase)) * 0.008 * marche, OS.bassin[3] + dz);
+    os.bassin.position.set(0, h - (0.017 - 0.005 * Math.cos(2 * a - 0.6)) * marche, OS.bassin[3] + dz);
+    const tenue = Math.max(marche, ancre);
+    if (tenue > 0.01) {
+      M.identity();
+      let penche = 0;
+      for (const [porteur, avant] of [['bassin', 0], ['dos'], ['poitrail', 1]]) {
+        os[porteur].updateMatrix();
+        M.multiply(os[porteur].matrix);
+        penche += os[porteur].rotation.x;
+        if (avant === undefined) continue;
+        const inv = M.clone().invert();
+        for (const [c, demi] of [['G', 0], ['D', 0.5]]) {
+          const n = (avant ? 'av' : 'ar') + c, e = pas(cycle + demi - (avant ? retard : 0), al, avant ? 0.05 : 0.036);
+          // le talon se lève en fin d'appui, le pied se replie, puis se rouvre avant de se poser
+          const pied = e.air ? mele(mele(0.65, 1.15, entre(0, 0.3, e.air)), 0, entre(0.3, 0.92, e.air)) : 0.65 * entre(0.72, 1, e.sol), leve = pied * marche, bout = OS[n + (avant ? 3 : 4)];
+          W.set(bout[1], bout[2] + (e.y + 0.035 * Math.sin(pied) * (1 - e.air)) * marche, bout[3] + (e.z + (avant ? 0.004 : 0.012)) * marche + (avant ? 0 : 0.165 * ancre));
+          let angles;
+          if (avant) {
+            os[n + 1].position.z = OS[n + 1][3] - OS.poitrail[3] + 0.38 * e.z * marche; // l'omoplate accompagne la foulée
+            W.applyMatrix4(inv).sub(os[n + 1].position);
+            const [x, y] = plier(segment(n + 1, n + 2), segment(n + 2, n + 3), W.y, W.z, 1);
+            angles = [x, y - x, leve - penche - y];
+          } else {
+            const jarret = (e.air ? mele(0.42, -0.12, entre(0, 0.75, e.air)) : mele(-0.12, 0.42, entre(0.35, 1, e.sol))) * marche - 0.97 * ancre, [jy, jz] = segment(n + 4, n + 3);
+            W.y += jy * Math.cos(jarret) - jz * Math.sin(jarret); W.z += jy * Math.sin(jarret) + jz * Math.cos(jarret);
+            W.applyMatrix4(inv).sub(os[n + 1].position);
+            const [x, y] = plier(segment(n + 1, n + 2), segment(n + 2, n + 3), W.y, W.z, -1);
+            angles = [x, y - x, jarret - penche - y, leve - jarret];
+          }
+          angles.forEach((x, i) => { const r = os[n + (i + 1)].rotation; r.set(mele(r.x, x, tenue), r.y * (1 - tenue), mele(r.z, i ? 0 : (avant ? 0 : (demi ? -0.3 : 0.3) * ancre) - os[porteur].rotation.z, tenue)); });
+        }
+      }
+    }
     // clignements ; content, il plisse les yeux
     clin -= dt;
     if (clin < -0.14) clin = 2 + Math.random() * 4;
-    const voulu = pose === 'dort' ? 1 : clin < 0 ? 1 : o.content ? 0.72 : 0.16;
+    const voulu = pose === 'dort' ? 1 : clin < 0 ? 1 : o.content ? 0.72 : 0.17;
     ferme = o.sec ? voulu : THREE.MathUtils.damp(ferme, voulu, 22, dt);
+    // pupilles en fente au soleil, rondes le soir
+    pupille.value = 0.25 + 0.65 * (o.nuit ?? 0);
     for (const y of yeux) y.userData.paup.rotation.x = -1.12 + ferme * 2.3;
-    oreilles.forEach((x, i) => { x.rotation.y = (i ? -1 : 1) * (0.38 + 0.25 * Math.max(0, Math.sin(t * 0.7 + i * 2) - 0.93) * 14 * 0.3); });
+    oreilles.forEach((x, i) => { x.rotation.y = (i ? -1 : 1) * (0.42 + 0.25 * Math.max(0, Math.sin(t * 0.7 + i * 2) - 0.93) * 14 * 0.3); });
   }
   animer(0, 0, { pose: 'debout', sec: true });
   return { objet: racine, animer, tete: os.tete, sommets: n };
@@ -334,6 +438,7 @@ export function creerVie(milo) {
       const u = lisse(saut.u), haut = Math.max(saut.a.y, saut.b.y) + 0.22, y = saut.a.y + (saut.b.y - saut.a.y) * u;
       m.position.set(saut.a.x + (saut.b.x - saut.a.x) * u, y + Math.sin(saut.u * Math.PI) * (haut - Math.max(y, Math.min(saut.a.y, saut.b.y))) * 0.8, saut.a.z + (saut.b.z - saut.a.z) * u);
       vitesse = 0.6;
+      o.pose = saut.u < 0.5 ? 'monte' : 'descend';
       if (saut.u === 1) { m.position.copy(saut.b); saut = null; }
     } else if (route.length) {
       const b = route[0], dx = b.x - m.position.x, dz = b.z - m.position.z, d = Math.hypot(dx, dz), voulu = Math.atan2(dx, dz);
@@ -341,7 +446,7 @@ export function creerVie(milo) {
       if (d > 0.05) cap += e * Math.min(1, dt * 7);
       if (d > 0.05 && Math.abs(e) < 0.5 && Math.abs(b.y - m.position.y) > 0.15) { saut = { a: m.position.clone(), b, u: 0 }; route.shift(); }
       else {
-        const v = Math.abs(b.y - m.position.y) > 0.15 ? 0 : Math.min(d / Math.max(dt, 1e-3), libre ? 0.8 : 1.35) * Math.max(0, 1 - Math.abs(e));
+        const v = Math.abs(b.y - m.position.y) > 0.15 ? 0 : Math.min(d / Math.max(dt, 1e-3), libre ? 0.62 : 1.15) * Math.max(0, 1 - Math.abs(e));
         m.position.x += Math.sin(cap) * v * dt;
         m.position.z += Math.cos(cap) * v * dt;
         m.position.y += (b.y - m.position.y) * Math.min(1, dt * 6);
@@ -361,11 +466,12 @@ export function creerVie(milo) {
     // il suit la caméra des yeux, sauf s'il faudrait se tordre le cou
     milo.tete.getWorldPosition(w).negate().add(camera);
     const lacet = Math.atan2(Math.sin(Math.atan2(w.x, w.z) - cap), Math.cos(Math.atan2(w.x, w.z) - cap)), voit = Math.abs(lacet) < 1.5 && !vitesse;
-    o.pose = vitesse ? 'debout' : COINS[coin].pose === 'dort' && (content || !libre) ? 'couche' : COINS[coin].pose;
+    if (!saut) o.pose = vitesse ? 'debout' : COINS[coin].pose === 'dort' && (content || !libre) ? 'couche' : COINS[coin].pose;
     o.vitesse = vitesse;
     o.lacet = voit ? lacet : 0;
     o.tangage = voit ? -Math.atan2(w.y, Math.hypot(w.x, w.z)) : 0;
     o.content = content > 0;
+    o.nuit = nuit;
     milo.animer(t, dt, o);
   }
   return {

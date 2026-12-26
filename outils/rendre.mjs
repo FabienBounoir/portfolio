@@ -29,7 +29,7 @@ const taches = [
   // avec un champ plus haut pour que l'île tienne entière : 1500 px pour 138,9 % de la fenêtre
   ...[['jour', 0], ['nuit', 1]].map(([n, k]) => [`attente-${n}`, async () => { await prendre(`rendus.html?fond=transparent&plan=13.27,10.92,15.28,0,0.55,-0.4&fov=38.2&nuit=${k}`, `attente-${n}.png`, 1920, 1500); webp(join(tmp, `attente-${n}.png`), `attente-${n}.webp`, 1920); }]),
   ...Object.entries(VUES).map(([n, q]) => [n, async () => { await prendre(`rendus.html?fond=transparent&${q}`, `${n}.png`, 1400, 1200); webp(join(tmp, `${n}.png`), `${n}-1400.webp`, 1400); webp(join(tmp, `${n}.png`), `${n}-800.webp`, 800); }]),
-  ['milo-marche', async () => { await prendre('marche.html', 'marche.png', 1920, 200); webp(join(tmp, 'marche.png'), 'milo-marche.webp', 1920); }],
+  ['milo-marche', async () => { await prendre('marche.html', 'marche.png', 3456, 1920); webp(join(tmp, 'marche.png'), 'milo-marche.webp', 3456); }],
   ['partage', async () => { await prendre('rendus.html?plan=14,9.6,16.2,0,0.5,-0.6&milo=tapis&fov=25', 'partage.png', 1200, 630, false); execFileSync('ffmpeg', ['-v', 'error', '-y', '-i', join(tmp, 'partage.png'), '-q:v', '3', join(img, 'partage.jpg')]); }],
 ].filter(([n]) => n.startsWith(filtre));
 await Promise.all([0, 1].map(async () => { while (taches.length) await taches.shift()[1](); }));

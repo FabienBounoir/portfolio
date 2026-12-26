@@ -1,6 +1,13 @@
 <!-- Rendus de la scène. ?plan=x,y,z,cx,cy,cz&nuit=0&t=20&milo=panier&fov=28 -->
 <body style="margin:0;background:#cfe3f3"><canvas style="width:100vw;height:100vh;display:block"></canvas>
-<style>.carnet-bouton{display:none}</style><script type="module">
+<style>.carnet-bouton{display:none}</style>
+<script>
+// ces images servent toute l'année : un mardi de juin, 9 h 41, sans bonnet de Noël
+const jour = new Date('2026-06-16T09:41:00+02:00');
+Date.prototype.getMonth = () => 5;
+Intl.DateTimeFormat = class extends Intl.DateTimeFormat { get format() { const f = super.format; return () => f(jour); } };
+</script>
+<script type="module">
 import '@fontsource-variable/overpass'; import { creerTheatre } from '/src/theatre.js';
 const q = new URLSearchParams(location.search), n = (k, d) => (q.get(k) ?? d).split(',').map(Number);
 const t0 = performance.now(), th = await creerTheatre(document.querySelector('canvas'), { reglage: { riche: true, finesse: 2, ombres: 1 } }), ms = performance.now() - t0;

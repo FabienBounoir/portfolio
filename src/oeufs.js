@@ -96,15 +96,30 @@ export const son = {
 /* ---------- « milo » au clavier, ou sa patte en bas de page : il traverse l'écran ---------- */
 
 let passe = false;
-export function traverser() {
+/** La planche est faite par outils/marche.html : 24 images de marche, 16 où il s'assoit et te regarde, une où il cligne. */
+export async function traverser() {
   if (passe) return;
   passe = true;
-  const c = Object.assign(document.createElement('div'), { className: 'traverse' });
-  c.setAttribute('aria-hidden', 'true');
-  document.body.append(c);
   son.ronron();
-  trouver('mot');
-  c.onanimationend = (e) => { if (e.animationName !== 'traverser') return; c.remove(); passe = false; };
+  const planche = Object.assign(new Image(), { src: `${import.meta.env.BASE_URL}img/milo-marche.webp` }), c = Object.assign(document.createElement('div'), { className: 'traverse' });
+  c.setAttribute('aria-hidden', 'true');
+  c.style.backgroundImage = `url(${planche.src})`;
+  await planche.decode().catch(() => {});
+  document.body.append(c);
+  // chaque image avance d'exactement un vingt-quatrième de foulée : les pattes ne glissent pas
+  const L = c.offsetWidth, pas = (0.3048 * L) / 24, n = (l, f) => Array.from({ length: l }, (_, i) => f(i));
+  const milieu = 24 * Math.max(1, Math.round((innerWidth / 2 + L * 0.35) / (24 * pas))), fin = Math.ceil((innerWidth + L) / pas) - milieu, assis = n(32, (i) => [24 + (i >> 1), milieu]);
+  const film = [...n(milieu, (i) => [i % 24, i]), ...assis, ...n(45, () => [39, milieu]), ...n(7, () => [40, milieu]), ...n(28, () => [39, milieu]), ...assis.toReversed(), ...n(fin, (i) => [i % 24, milieu + i])];
+  const montrer = ([image, x]) => { c.style.backgroundPosition = `${((image % 8) / 7) * 100}% ${(Math.floor(image / 8) / 5) * 100}%`; c.style.transform = `translateX(${x * pas - L}px)`; };
+  const partir = () => { c.remove(); passe = false; trouver('mot'); }; // après son passage : la bulle lui cacherait la tête sur téléphone
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) { montrer([39, milieu]); setTimeout(partir, 4000); return; }
+  let debut;
+  requestAnimationFrame(function suite(t) {
+    const image = film[Math.floor((t - (debut ??= t)) / 21)];
+    if (!image) { partir(); return; }
+    montrer(image);
+    requestAnimationFrame(suite);
+  });
 }
 let tape = '';
 addEventListener('keydown', (e) => {

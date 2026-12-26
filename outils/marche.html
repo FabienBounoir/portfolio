@@ -1,10 +1,18 @@
-<!-- Bande de 8 images : Milo de profil, en train de marcher (public/img/milo-marche.webp). -->
+<!-- Planche de Milo qui traverse l'écran (public/img/milo-marche.webp) : 8 colonnes de 432 × 320.
+     Images 0 à 23 : un cycle de marche. Images 24 à 39 : il s'arrête, s'assoit et regarde le visiteur ; 40 : il cligne des yeux.
+     `cycle` et les mesures ci-dessous donnent la distance d'un cycle, reprise dans src/oeufs.js. -->
 <body style="margin:0;background:transparent"><script type="module">
-import * as THREE from 'three'; import { creerMilo } from '/src/scene/milo.js';
-const m=creerMilo(), r=new THREE.WebGLRenderer({antialias:true,alpha:true,preserveDrawingBuffer:true}); r.setSize(1920,200); r.setPixelRatio(1); r.toneMapping=THREE.NeutralToneMapping; document.body.append(r.domElement);
-const s=new THREE.Scene(), l=new THREE.DirectionalLight('#fff3df',2.8); l.position.set(1.2,3,1.4); s.add(l,new THREE.HemisphereLight('#eef5ff','#cdb79c',1.9),m.objet);
-m.objet.rotation.y=Math.PI/2; const h=.68,w=h*1.2,c=new THREE.OrthographicCamera(-w/2,w/2,h-.02,-.02,.1,10); c.position.set(-.04,0,4); r.setScissorTest(true);
-const V=.45, cycle=2*Math.PI/(3+V*13); for(let i=0;i<60;i++) m.animer(0,cycle/8,{pose:'debout',vitesse:V});
-for(let i=0;i<8;i++){ m.animer(0,cycle/8,{pose:'debout',vitesse:V}); r.setViewport(i*240,0,240,200); r.setScissor(i*240,0,240,200); r.render(s,c); }
-document.title='ok';
+import * as THREE from 'three'; import { allure, creerMilo } from '/src/scene/milo.js';
+const L=432,H=320,COL=8,LIG=6,VUE=1.14, m=creerMilo(), r=new THREE.WebGLRenderer({antialias:true,alpha:true,preserveDrawingBuffer:true}); r.setSize(L*COL,H*LIG); r.setPixelRatio(1); r.toneMapping=THREE.NeutralToneMapping; r.shadowMap.enabled=true; document.body.append(r.domElement);
+const s=new THREE.Scene(), l=new THREE.DirectionalLight('#fff3df',2.8); l.position.set(.35,3,1.1); l.castShadow=true; Object.assign(l.shadow.camera,{left:-.8,right:.8,top:.8,bottom:-.8}); l.shadow.mapSize.set(2048,2048); l.shadow.normalBias=.01;
+const sol=new THREE.Mesh(new THREE.PlaneGeometry(4,4).rotateX(-Math.PI/2),new THREE.ShadowMaterial({opacity:.22})); sol.receiveShadow=true; s.add(l,new THREE.HemisphereLight('#eef5ff','#cdb79c',1.9),m.objet,sol);
+const CAP=1.27, h=VUE*H/L, c=new THREE.OrthographicCamera(-VUE/2,VUE/2,h-.06,-.06,.1,10); m.objet.rotation.y=CAP; c.position.set(-.1,.28,4); c.lookAt(-.1,0,0); r.setScissorTest(true);
+const V=.6, al=allure(V), T=al.foulee/(V*al.sol); let i=0;
+const vue=()=>{const a=[i%COL*L,(LIG-1-Math.floor(i/COL))*H,L,H]; r.setViewport(...a); r.setScissor(...a); r.render(s,c); i++;};
+const marche={pose:'debout',vitesse:V,lacet:.12}, assis={pose:'assis',vitesse:0,lacet:-CAP,tangage:-.05};
+for(let k=0;k<24*6;k++) m.animer(0,T/24,marche);
+for(let k=0;k<24;k++){ vue(); m.animer(0,T/24,marche); }
+for(let k=0;k<16;k++){ m.animer(0,.025+k*.007,assis); vue(); }
+m.animer(0,0,{...assis,content:true,sec:true}); m.animer(0,.4,{...assis,content:true}); vue();
+document.title='ok cycle '+(al.foulee/al.sol*Math.sin(CAP)/VUE).toFixed(4)+' largeur, '+T.toFixed(3)+' s';
 </script>
