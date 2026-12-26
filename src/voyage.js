@@ -59,6 +59,7 @@ export async function voyager(canvas, sections, abandon) {
   canvas.addEventListener('pointermove', (e) => { canvas.style.cursor = th.viser(e) ? 'pointer' : ''; });
 
   mesurer();
+  await th.preparer();
   addEventListener('resize', mesurer);
   const cycle = () => (document.hidden ? th.pauser() : th.jouer());
   document.addEventListener('visibilitychange', cycle);

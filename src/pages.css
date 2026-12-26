@@ -59,7 +59,15 @@ html:not(.nuit) .ile-nuit, .nuit .ile-jour { display: none; }
 .vivant .etape .propos { position: sticky; top: 0; min-height: 100svh; align-content: center; padding-block: 6rem 4rem; }
 .vivant .etape:first-child { min-height: 135svh; }
 .vivant .etape:last-child { min-height: 100svh; }
-.vivant .etape .decor { display: none; }
+#debut .accroche { max-width: 25rem; }
+/* à l'accueil, l'image d'attente a le cadrage de la scène */
+.vivant #debut .decor { display: none; }
+.vivant #debut::after { content: ''; position: absolute; inset: 0 0 auto; height: 100svh; background: url(/img/attente-jour.webp) calc(50% + 21.5vw) 50% / auto 113.9svh no-repeat; transition: opacity 0.9s; }
+.nuit .vivant #debut::after { background-image: url(/img/attente-nuit.webp); }
+.vivant:has(#scene.prete) #debut::after { opacity: 0; }
+/* les images restent en place tant que la scène n'est pas prête, puis s'effacent devant elle */
+.vivant .etape .decor { position: sticky; top: 0; transition: opacity 0.9s, visibility 0.9s; }
+.vivant:has(#scene.prete) .etape .decor { opacity: 0; visibility: hidden; }
 .vivant.accueil .pied { position: relative; z-index: 2; }
 
 /* le plan de ligne : un arrêt par section, et la rame qui avance avec la page */

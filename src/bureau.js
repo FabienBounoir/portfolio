@@ -173,11 +173,11 @@ th.chaque.push((dt) => {
 
 cadrer();
 controles.target.copy(ACCUEIL.c);
-camera.position.copy(ACCUEIL.c).addScaledVector(ACCUEIL.d, recul() * (calme ? 1 : 1.5));
+camera.position.copy(ACCUEIL.c).addScaledVector(ACCUEIL.d, recul()); // le cadrage de l'image d'attente : le passage à la 3D ne se voit pas
 controles.minDistance = 2.2;
 controles.maxDistance = 62;
 addEventListener('resize', () => { cadrer(); if (!lieu) versAccueil(); });
 document.addEventListener('visibilitychange', () => (document.hidden ? th.pauser() : th.jouer()));
-versAccueil();
+await th.preparer();
 th.jouer();
 document.body.classList.add('pret');

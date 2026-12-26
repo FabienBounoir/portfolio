@@ -1,4 +1,4 @@
-// Refait les images tirées de la scène. `npm run dev`, puis : node outils/rendre.mjs [port]
+// Refait les images tirées de la scène. `npm run dev`, puis : node outils/rendre.mjs [port] [début du nom]
 // Demande Chrome, ffmpeg, et playwright-core (npm i --no-save playwright-core).
 import { chromium } from 'playwright-core';
 import { execFileSync } from 'node:child_process';
@@ -15,6 +15,7 @@ const VUES = {
 };
 const webp = (de, vers, l) => execFileSync('ffmpeg', ['-v', 'error', '-y', '-i', de, '-vf', `scale=${l}:-2:flags=lanczos`, '-c:v', 'libwebp', '-quality', '84', join(img, vers)]);
 const b = await chromium.launch({ executablePath: '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', args: ['--use-angle=metal', '--enable-gpu'] });
+const filtre = process.argv[3] ?? '';
 async function prendre(url, sortie, width, height, omitBackground = true) {
   const p = await b.newPage({ viewport: { width, height } });
   await p.goto(base + url);
@@ -24,9 +25,12 @@ async function prendre(url, sortie, width, height, omitBackground = true) {
 }
 // deux à la fois : au-delà, la carte graphique cale
 const taches = [
-  ...Object.entries(VUES).map(([n, q]) => async () => { await prendre(`rendus.html?fond=transparent&${q}`, `${n}.png`, 1400, 1200); webp(join(tmp, `${n}.png`), `${n}-1400.webp`, 1400); webp(join(tmp, `${n}.png`), `${n}-800.webp`, 800); }),
-  async () => { await prendre('marche.html', 'marche.png', 1920, 200); webp(join(tmp, 'marche.png'), 'milo-marche.webp', 1920); },
-  async () => { await prendre('rendus.html?plan=14,9.6,16.2,0,0.5,-0.6&milo=tapis&fov=25', 'partage.png', 1200, 630, false); execFileSync('ffmpeg', ['-v', 'error', '-y', '-i', join(tmp, 'partage.png'), '-q:v', '3', join(img, 'partage.jpg')]); },
-];
-await Promise.all([0, 1].map(async () => { while (taches.length) await taches.shift()(); }));
+  // l'image d'attente du bureau et de l'accueil : même caméra que `ACCUEIL` dans bureau.js,
+  // avec un champ plus haut pour que l'île tienne entière : 1500 px pour 138,9 % de la fenêtre
+  ...[['jour', 0], ['nuit', 1]].map(([n, k]) => [`attente-${n}`, async () => { await prendre(`rendus.html?fond=transparent&plan=13.27,10.92,15.28,0,0.55,-0.4&fov=38.2&nuit=${k}`, `attente-${n}.png`, 1920, 1500); webp(join(tmp, `attente-${n}.png`), `attente-${n}.webp`, 1920); }]),
+  ...Object.entries(VUES).map(([n, q]) => [n, async () => { await prendre(`rendus.html?fond=transparent&${q}`, `${n}.png`, 1400, 1200); webp(join(tmp, `${n}.png`), `${n}-1400.webp`, 1400); webp(join(tmp, `${n}.png`), `${n}-800.webp`, 800); }]),
+  ['milo-marche', async () => { await prendre('marche.html', 'marche.png', 1920, 200); webp(join(tmp, 'marche.png'), 'milo-marche.webp', 1920); }],
+  ['partage', async () => { await prendre('rendus.html?plan=14,9.6,16.2,0,0.5,-0.6&milo=tapis&fov=25', 'partage.png', 1200, 630, false); execFileSync('ffmpeg', ['-v', 'error', '-y', '-i', join(tmp, 'partage.png'), '-q:v', '3', join(img, 'partage.jpg')]); }],
+].filter(([n]) => n.startsWith(filtre));
+await Promise.all([0, 1].map(async () => { while (taches.length) await taches.shift()[1](); }));
 await b.close();

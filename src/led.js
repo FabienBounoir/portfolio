@@ -56,7 +56,7 @@ export function peindreLed(ctx, L, H, lignes, col = 156, allume = '#ffb300') {
   const ecrire = (c, x, i, fin = col) => c.forEach((v, k) => { for (let b = 0; b < 8; b++) if ((v >> b) & 1 && x + k < fin) lit.add((Math.round(i * h + (h - 7) / 2) + b) * col + x + k); });
   lignes.forEach(([a, b, c], i) => {
     const q = colonnes(c), fin = col - 3 - q.length, x = a ? 15 : 4;
-    while (b.includes(' ') && x + colonnes(b).length > fin - 3) b = b.slice(0, b.lastIndexOf(' ')); // trop long : on enlève des mots entiers
+    while (b.includes(' ') && x + colonnes(b).length > fin - 3) b = b.slice(0, b.lastIndexOf(' ')).replace(/ (de|du|des|la|le|les)$/i, ''); // trop long : on enlève des mots entiers
     ecrire(colonnes(a), 4, i);
     ecrire(colonnes(b), x, i, fin - 3);
     ecrire(q, fin, i);

@@ -2,7 +2,7 @@
 import * as THREE from 'three';
 import { dessiner } from '../reseau.js';
 import { peindreLed, rangees } from '../led.js';
-import { PI, C, mat, lueur, metal, laque, piece, boite, bloc, tube, boule, tour, extruder, profil, groupe, tourner, figer, figerSurPlace, ombre, ecran, affiche, police } from './outils.js';
+import { PI, C, mat, lueur, metal, laque, piece, boite, bloc, tube, boule, tour, extruder, profil, groupe, tourner, figer, figerSurPlace, souffler, ombre, ecran, affiche, police } from './outils.js';
 import { decor, voie, voiture, disque, SOL, LAMPADAIRES } from './decor.js';
 import { creerMilo, creerVie } from './milo.js';
 
@@ -213,17 +213,18 @@ function lampe() {
 /* ---------- assemblage ---------- */
 
 /** `trouver(nom)` est appelé quand un secret est découvert, `son` joue les bruits (voir oeufs.js). */
-export function creerScene({ trouver = () => {}, son = {} } = {}) {
+export async function creerScene({ trouver = () => {}, son = {} } = {}) {
   const scene = new THREE.Scene(), anime = [], camera = new THREE.Vector3(9, 7, 11), oeufs = [];
   const zone = (nom, [x, y, z], [w, h, d], agir, suivi) => { const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d)); m.position.set(x, y, z); m.updateMatrixWorld(); m.userData = { nom, agir, suivi }; oeufs.push(m); return m; };
   const etat = { reps: 0, repos: false, panne: 0, vent: 0.6, lampe: null, express: 0, robot: 0 };
   // Atelier de démonstration : trois ponts qui se libèrent à tour de rôle.
   etat.ponts = (t) => [['Pneus avant', 26, 0], ['Géométrie', 38, 11], ['Équilibrage', 31, 20]].map(([texte, d, o]) => { const p = ((t + o) % d) / d; return p < 0.78 ? { texte, part: p / 0.78, libre: false } : { texte: 'Libre', part: 0, libre: true }; });
 
-  scene.add(figer(decor()));
+  scene.add(figer(await decor()));
   for (const o of [[2.9, 1.3, -1.55, -2.05], [1.1, 1.1, -1.65, -1.15], [2.5, 1.9, 2.35, -1.65, 0.033, 0.3], [2.5, 1.5, 2.2, 1.35, 0.026, 0.5], [1.4, 1.4, -2.9, 0.62], [1, 1, -1.95, 2.02], [1, 0.95, -3.02, 2.1], [0.5, 0.5, 1.02, -0.62, 0.034], [0.6, 0.6, 0.72, 1], [0.9, 0.6, 0.42, -2.05]]) scene.add(ombre(...o));
   scene.add(ombre(17, 16.4, 0.3, -0.3, -1.62, 0.5)); // l'ombre de l'île sur le vide
 
+  await souffler();
   /* écrans */
   const carte = ecran(1.36, 0.78, 1024, 15, (c, L, H, dt) => dessiner(c, L, H, dt, { fond: '#0b1730', bord: '#fff', bus: '#7f93b8' }));
   carte.position.set(-1.7, 1.45, -2.286);
@@ -244,6 +245,7 @@ export function creerScene({ trouver = () => {}, son = {} } = {}) {
   neon.position.set(-1.72, 2.35, -2.625);
   scene.add(neon);
 
+  await souffler();
   /* la barre monte et descend, la montre compte, puis repos */
   const b = barre(), SERIE = 8, REP = 2.6, REPOS = 6;
   scene.add(b.g);
@@ -289,9 +291,11 @@ export function creerScene({ trouver = () => {}, son = {} } = {}) {
   zone('panneau', [1.15, SOL + 1.4, 4.82], [1.3, 0.5, 0.2], () => { etat.express = 12; son.clic?.(); trouver('panneau'); });
   anime.push((t, dt) => { etat.express = Math.max(0, etat.express - dt); });
 
+  await souffler();
   /* Milo */
   const milo = creerMilo(), vie = creerVie(milo);
   scene.add(milo.objet);
+  await souffler();
   const chapeau = (() => {
     const g = groupe(0, 0.088, -0.018), c = [];
     for (let i = 0; i <= 8; i++) { const u = i / 8; c.push([Math.sin(u * 1.5) * 0.05 * u, u * 0.12 - u * u * 0.02, -u * u * 0.05]); }

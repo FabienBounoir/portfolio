@@ -1,6 +1,6 @@
 // Tout ce qui ne bouge pas : la pièce, l'atelier, la salle, et le coin de Montpellier autour.
 import * as THREE from 'three';
-import { PI, C, hasard, mat, mt, lueur, metal, laque, piece, boite, bloc, tube, boule, tour, cable, profil, extruder, groupe, tourner, feuillage, figerSurPlace } from './outils.js';
+import { souffler, PI, C, hasard, mat, mt, lueur, metal, laque, piece, boite, bloc, tube, boule, tour, cable, profil, extruder, groupe, tourner, feuillage, figerSurPlace } from './outils.js';
 
 export const SOL = -0.55; // le niveau de la rue
 
@@ -294,4 +294,8 @@ export function voiture() {
   return figerSurPlace(g);
 }
 
-export const decor = () => groupe(0, 0, 0, rue(), aqueduc(), jardin(), station(), murs(), bureau(), perchoir(), etagere(), salon(), salle(), garage());
+export async function decor() {
+  const g = groupe();
+  for (const partie of [rue, aqueduc, jardin, station, murs, bureau, perchoir, etagere, salon, salle, garage]) { g.add(partie()); await souffler(); }
+  return g;
+}

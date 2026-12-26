@@ -31,11 +31,12 @@ const plats = VOLUMES.map(([os, a, b, ra, rb, e]) => ({ os: noms.indexOf(os), ax
 function distance(v, x, y, z) {
   const px = x / v.e - v.ax, py = y - v.ay, pz = z - v.az;
   const t = Math.min(1, Math.max(0, (px * v.dx + py * v.dy + pz * v.dz) / v.l2));
-  return Math.hypot(px - v.dx * t, py - v.dy * t, pz - v.dz * t) - v.ra - v.dr * t;
+  const X = px - v.dx * t, Y = py - v.dy * t, Z = pz - v.dz * t;
+  return Math.sqrt(X * X + Y * Y + Z * Z) - v.ra - v.dr * t; // appelée des millions de fois : hypot est bien plus lent
 }
-function champ(x, y, z) {
+function champ(x, y, z, volumes = plats) {
   let d = 1;
-  for (const v of plats) {
+  for (const v of volumes) {
     const e = distance(v, x, y, z), k = v.mou, h = Math.max(k - Math.abs(d - e), 0) / k;
     d = Math.min(d, e) - (h * h * k) / 4;
   }
@@ -47,12 +48,15 @@ function mailler(pas) {
   const min = [-0.2, -0.02, -0.72], n = [0.4, 0.64, 1.18].map((l) => Math.ceil(l / pas) + 1);
   const [nx, ny, nz] = n, id = (i, j, k) => i + nx * (j + ny * k), g = new Float32Array(nx * ny * nz);
   // On sonde par blocs : loin de la surface, inutile de calculer chaque point.
-  const B = 5;
+  // Et près d'elle, seuls les volumes du voisinage comptent : les autres ne changent rien au résultat.
+  const B = 5, proches = new Map(), bloc = (a, b, c) => ((a / B) | 0) + 100 * (((b / B) | 0) + 100 * ((c / B) | 0)), portee = 2 * B * pas * Math.sqrt(3) + Math.max(...plats.map((v) => v.mou));
   for (let k = 0; k < nz; k += B) for (let j = 0; j < ny; j += B) for (let i = 0; i < nx; i += B) {
-    const m = (B - 1) / 2, d = champ(min[0] + (i + m) * pas, min[1] + (j + m) * pas, min[2] + (k + m) * pas), loin = Math.abs(d) > pas * B * 1.15;
-    for (let c = k; c < Math.min(k + B, nz); c++) for (let b = j; b < Math.min(j + B, ny); b++) for (let a = i; a < Math.min(i + B, nx); a++) g[id(a, b, c)] = loin ? d : champ(min[0] + a * pas, min[1] + b * pas, min[2] + c * pas);
+    const m = (B - 1) / 2, x = min[0] + (i + m) * pas, y = min[1] + (j + m) * pas, z = min[2] + (k + m) * pas, d = champ(x, y, z), loin = Math.abs(d) > pas * B * 1.15;
+    const e = plats.map((v) => distance(v, x, y, z)), pres = plats.filter((_, q) => e[q] < Math.min(...e) + portee);
+    proches.set(bloc(i, j, k), pres);
+    for (let c = k; c < Math.min(k + B, nz); c++) for (let b = j; b < Math.min(j + B, ny); b++) for (let a = i; a < Math.min(i + B, nx); a++) g[id(a, b, c)] = loin ? d : champ(min[0] + a * pas, min[1] + b * pas, min[2] + c * pas, pres);
   }
-  const som = new Int32Array(g.length).fill(-1), P = [], F = [];
+  const som = new Int32Array(g.length).fill(-1), P = [], F = [], voisins = [];
   const aretes = [], c = new Float32Array(8);
   for (let a = 0; a < 8; a++) for (const b of [1, 2, 4]) if (!(a & b)) aretes.push([a, a | b]);
   for (let k = 0; k < nz - 1; k++) for (let j = 0; j < ny - 1; j++) for (let i = 0; i < nx - 1; i++) {
@@ -66,6 +70,7 @@ function mailler(pas) {
       m++;
     }
     som[id(i, j, k)] = P.length / 3;
+    voisins.push(proches.get(bloc(i, j, k)));
     P.push(min[0] + (i + s[0] / m) * pas, min[1] + (j + s[1] / m) * pas, min[2] + (k + s[2] / m) * pas);
   }
   const quad = (a, b, c, d, r) => (r ? F.push(a, c, b, a, d, c) : F.push(a, b, c, a, c, d));
@@ -75,7 +80,7 @@ function mailler(pas) {
     if (o !== g[id(i, j + 1, k)] < 0) quad(som[id(i - 1, j, k - 1)], som[id(i - 1, j, k)], som[id(i, j, k)], som[id(i, j, k - 1)], !o);
     if (o !== g[id(i, j, k + 1)] < 0) quad(som[id(i - 1, j - 1, k)], som[id(i, j - 1, k)], som[id(i, j, k)], som[id(i - 1, j, k)], !o);
   }
-  return { P, F };
+  return { P, F, voisins };
 }
 
 /** Le pelage de Milo, calculé par pixel à partir de la position debout : rayures, « M », menton et poitrail blancs. */
@@ -141,18 +146,18 @@ const POSES = {
 };
 
 export function creerMilo() {
-  const { P, F } = mailler(0.0125), n = P.length / 3;
+  const { P, F, voisins } = mailler(0.0125), n = P.length / 3;
   const geo = new THREE.BufferGeometry();
   geo.setAttribute('position', new THREE.Float32BufferAttribute(P, 3));
   geo.setAttribute('repos', new THREE.Float32BufferAttribute(P, 3));
   geo.setIndex(F);
   const N = new Float32Array(P.length), si = new Uint16Array(n * 4), sw = new Float32Array(n * 4), e = 0.004, v = V();
   for (let i = 0; i < n; i++) {
-    const x = P[3 * i], y = P[3 * i + 1], z = P[3 * i + 2];
-    v.set(champ(x + e, y, z) - champ(x - e, y, z), champ(x, y + e, z) - champ(x, y - e, z), champ(x, y, z + e) - champ(x, y, z - e)).normalize().toArray(N, 3 * i);
+    const x = P[3 * i], y = P[3 * i + 1], z = P[3 * i + 2], q = voisins[i];
+    v.set(champ(x + e, y, z, q) - champ(x - e, y, z, q), champ(x, y + e, z, q) - champ(x, y - e, z, q), champ(x, y, z + e, q) - champ(x, y, z - e, q)).normalize().toArray(N, 3 * i);
     // chaque sommet suit surtout l'os du volume le plus proche
     const par = new Map();
-    for (const p of plats) par.set(p.os, Math.max(par.get(p.os) ?? 0, Math.exp(-46 * Math.max(0, distance(p, x, y, z) + 0.02))));
+    for (const p of q) par.set(p.os, Math.max(par.get(p.os) ?? 0, Math.exp(-46 * Math.max(0, distance(p, x, y, z) + 0.02))));
     const top = [...par].sort((a, b) => b[1] - a[1]).slice(0, 4), s = top.reduce((a, b) => a + b[1], 0);
     top.forEach(([os, w], k) => { si[4 * i + k] = os; sw[4 * i + k] = w / s; });
   }

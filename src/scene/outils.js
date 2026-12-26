@@ -1,7 +1,6 @@
 // La boîte à outils de la scène : matières peintes en code, formes de base, fusion des pièces fixes.
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
-import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 
 export const PI = Math.PI;
 export const C = {
@@ -118,11 +117,23 @@ export function piece(geo, c, x = 0, y = 0, z = 0, rx = 0, ry = 0, rz = 0) {
   return m;
 }
 /** Boîte aux bords doux, posée sur y (son dessous), centrée en x et z. */
-export const boite = (w, h, d, c, x = 0, y = 0, z = 0, r = 0.02) => piece(new RoundedBoxGeometry(w, h, d, 2, Math.min(r, w / 2.01, h / 2.01, d / 2.01)), c, x, y + h / 2, z);
+export const boite = (w, h, d, c, x = 0, y = 0, z = 0, r = 0.02) => piece(arrondie(w, h, d, Math.min(r, w / 2.01, h / 2.01, d / 2.01)), c, x, y + h / 2, z);
+/** Toutes les boîtes arrondies ont les mêmes normales : on n'en calcule qu'une, et les autres s'en déduisent. */
+let modele;
+function arrondie(w, h, d, r) {
+  modele ??= new RoundedBoxGeometry(2, 2, 2, 2, 0.5); // cœur de 0,5 : chaque sommet vaut ±0,5 + 0,5 × sa normale
+  const p = modele.attributes.position.array, n = modele.attributes.normal.array, P = new Float32Array(p.length), c = [w / 2 - r, h / 2 - r, d / 2 - r], g = new THREE.BufferGeometry();
+  for (let i = 0; i < p.length; i++) P[i] = Math.sign(p[i]) * c[i % 3] + n[i] * r;
+  g.setAttribute('position', new THREE.BufferAttribute(P, 3));
+  g.setAttribute('normal', modele.attributes.normal);
+  g.setAttribute('uv', modele.attributes.uv);
+  return g;
+}
 /** Boîte à arêtes vives : pour les tout petits détails, douze triangles suffisent. */
 export const bloc = (w, h, d, c, x = 0, y = 0, z = 0) => piece(new THREE.BoxGeometry(w, h, d), c, x, y + h / 2, z);
 export const tube = (r, h, c, x = 0, y = 0, z = 0, r2 = r, n = 24) => piece(new THREE.CylinderGeometry(r2, r, h, n), c, x, y + h / 2, z);
-export const boule = (r, c, x, y, z, sx = 1, sy = 1, sz = 1) => { const m = piece(new THREE.SphereGeometry(r, 24, 16), c, x, y, z); m.scale.set(sx, sy, sz); return m; };
+/** Boule : autant de facettes que sa taille en mérite. Il y en a des centaines, souvent de quelques pixels. */
+export const boule = (r, c, x, y, z, sx = 1, sy = 1, sz = 1) => { const n = r < 0.04 ? 8 : r < 0.07 ? 14 : 24, m = piece(new THREE.SphereGeometry(r, n, Math.ceil(n * 0.66)), c, x, y, z); m.scale.set(sx, sy, sz); return m; };
 /** Forme tournée autour de y, à partir de son profil [rayon, hauteur]. */
 export const tour = (profil, c, x = 0, y = 0, z = 0, n = 36) => piece(new THREE.LatheGeometry(profil.map(([a, b]) => new THREE.Vector2(a, b)), n), c, x, y, z);
 export const cable = (pts, r, c, n = 40) => piece(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts.map((p) => new THREE.Vector3(...p))), n, r, 6), c);
@@ -150,30 +161,47 @@ export function feuillage(r, c, x, y, z, sx = 1, sy = 1, sz = 1) {
   return m;
 }
 
-/** Projette le motif d'une matière à plat sur chaque face, en mètres : pas de dépliage à faire à la main. */
-function plaquer(g, m) {
-  const p = g.attributes.position, n = g.attributes.normal, uv = g.attributes.uv;
-  for (let i = 0; i < p.count; i++) {
-    const x = Math.abs(n.getX(i)), y = Math.abs(n.getY(i)), z = Math.abs(n.getZ(i));
-    uv.setXY(i, (x > y && x > z ? p.getZ(i) : p.getX(i)) / m, (y >= x && y >= z ? p.getZ(i) : p.getY(i)) / m);
-  }
-}
-
-/** Fusionne tout ce qui ne bouge pas, une pièce par matière : quelques appels de dessin au lieu de centaines. */
+/**
+ * Fusionne tout ce qui ne bouge pas, une pièce par matière : quelques appels de dessin au lieu de centaines.
+ * Les matières à motif le reçoivent à plat sur chaque face, en mètres : pas de dépliage à faire à la main.
+ * Tout est écrit d'un coup dans les tableaux finaux : passer par des copies de géométries prenait cinq fois plus de temps.
+ */
 export function figer(g) {
   g.updateMatrixWorld(true);
-  const lots = new Map();
+  const lots = new Map(), nm = new THREE.Matrix3();
   g.traverse((o) => {
     if (!o.isMesh) return;
-    const geo = (o.geometry.index ? o.geometry.toNonIndexed() : o.geometry.clone()).applyMatrix4(o.matrixWorld);
-    if (o.material.userData.m) plaquer(geo, o.material.userData.m);
-    lots.set(o.material, [...(lots.get(o.material) ?? []), geo]);
-    o.geometry.dispose();
+    const lot = lots.get(o.material) ?? { n: 0, pieces: [] };
+    lot.n += (o.geometry.index ?? o.geometry.attributes.position).count;
+    lot.pieces.push(o);
+    lots.set(o.material, lot);
   });
   const out = new THREE.Group();
-  for (const [m, geos] of lots) {
-    const f = new THREE.Mesh(mergeGeometries(geos), m);
-    f.castShadow = !m.transparent;
+  for (const [mat, { n, pieces }] of lots) {
+    const P = new Float32Array(n * 3), N = new Float32Array(n * 3), U = new Float32Array(n * 2), motif = mat.userData.m;
+    let k = 0;
+    for (const o of pieces) {
+      const { position: { array: p }, normal: { array: q }, uv } = o.geometry.attributes, idx = o.geometry.index?.array, m = o.matrixWorld.elements, r = nm.getNormalMatrix(o.matrixWorld).elements;
+      for (let i = 0, fin = idx ? idx.length : p.length / 3; i < fin; i++, k++) {
+        const v = idx ? idx[i] : i, x = p[3 * v], y = p[3 * v + 1], z = p[3 * v + 2], a = q[3 * v], b = q[3 * v + 1], c = q[3 * v + 2];
+        const X = m[0] * x + m[4] * y + m[8] * z + m[12], Y = m[1] * x + m[5] * y + m[9] * z + m[13], Z = m[2] * x + m[6] * y + m[10] * z + m[14];
+        let A = r[0] * a + r[3] * b + r[6] * c, B = r[1] * a + r[4] * b + r[7] * c, C = r[2] * a + r[5] * b + r[8] * c;
+        const l = Math.sqrt(A * A + B * B + C * C) || 1;
+        P[3 * k] = X; P[3 * k + 1] = Y; P[3 * k + 2] = Z;
+        N[3 * k] = A /= l; N[3 * k + 1] = B /= l; N[3 * k + 2] = C /= l;
+        if (motif) {
+          A = Math.abs(N[3 * k]); B = Math.abs(N[3 * k + 1]); C = Math.abs(N[3 * k + 2]);
+          U[2 * k] = (A > B && A > C ? Z : X) / motif;
+          U[2 * k + 1] = (B >= A && B >= C ? Z : Y) / motif;
+        } else if (uv) { U[2 * k] = uv.array[2 * v]; U[2 * k + 1] = uv.array[2 * v + 1]; }
+      }
+    }
+    const geo = new THREE.BufferGeometry();
+    geo.setAttribute('position', new THREE.BufferAttribute(P, 3));
+    geo.setAttribute('normal', new THREE.BufferAttribute(N, 3));
+    geo.setAttribute('uv', new THREE.BufferAttribute(U, 2));
+    const f = new THREE.Mesh(geo, mat);
+    f.castShadow = !mat.transparent;
     f.receiveShadow = true;
     out.add(f);
   }
@@ -189,6 +217,9 @@ export function figerSurPlace(g) {
   f.rotation.copy(r);
   return f;
 }
+
+/** Rend la main au navigateur, pour que la page réponde pendant la construction. */
+export const souffler = () => new Promise((r) => setTimeout(r));
 
 /** Ombre douce posée au sol : elle ancre les meubles, même sans occlusion ambiante. */
 const flou = (() => { let t; return () => {

@@ -48,11 +48,14 @@ export function creerOcclusion(rendu, scene, camera) {
     rendre() {
       u.echelle.value = camera.projectionMatrix.elements[5] / 2;
       rendu.setRenderTarget(image); rendu.render(scene, camera);
-      const ombres = rendu.shadowMap.autoUpdate;
-      rendu.shadowMap.autoUpdate = false;
       quad.material = m1; rendu.setRenderTarget(creux); rendu.render(plan, oeil);
       quad.material = m2; rendu.setRenderTarget(null); rendu.render(plan, oeil);
-      rendu.shadowMap.autoUpdate = ombres;
+    },
+    /** Lance la compilation des ombrages, avec les mêmes cibles que le vrai rendu. */
+    compiler() {
+      rendu.setRenderTarget(image); rendu.compile(scene, camera);
+      quad.material = m1; rendu.setRenderTarget(creux); rendu.compile(plan, oeil);
+      quad.material = m2; rendu.setRenderTarget(null); rendu.compile(plan, oeil);
     },
     dispose() { image.dispose(); creux.dispose(); m1.dispose(); m2.dispose(); },
   };

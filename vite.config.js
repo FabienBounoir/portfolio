@@ -22,7 +22,7 @@ const MOI = {
 /** Adresse officielle, aperçu de partage et données structurées, tirés du titre et de la description de la page. */
 function referencement(html, chemin) {
   if (DISCRETES.some((p) => chemin.endsWith(p))) html = html.replace('</title>', '</title>\n  <meta name="robots" content="noindex">');
-  if (chemin.endsWith('404.html')) return html;
+  if (chemin.endsWith('404.html') || chemin.includes('/outils/')) return html;
   const url = adresse(chemin), titre = html.match(/<title>(.*?)<\/title>/)[1], desc = html.match(/name="description" content="(.*?)"/)[1];
   const type = /\/(moi|parcours)\//.test(chemin) ? 'ProfilePage' : 'WebPage';
   const graphe = [
