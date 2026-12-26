@@ -63,7 +63,7 @@ export function trouver(nom) {
   minuteur = setTimeout(() => bulle.classList.remove('vue'), 4500);
 }
 
-/* ---------- bruits : synthétisés, et seulement après un clic ---------- */
+/* ---------- bruits : synthétisés (sauf la cloche du tram), et seulement après un clic ---------- */
 
 let audio;
 function jouer(f) {
@@ -85,7 +85,8 @@ function bruit(a, t, duree, hz, forme) {
   s.start(t);
 }
 export const son = {
-  cloche: () => jouer((a, t) => { for (const d of [0, 0.22]) { note(a, t + d, 1320, 1.1, 0.07); note(a, t + d, 3300, 0.5, 0.025); } }),
+  // la vraie cloche : celle des notifications de TamTramBus
+  cloche: () => { const c = new Audio(`${import.meta.env.BASE_URL}son/cloche-tram.m4a`); c.volume = 0.6; c.play().catch(() => {}); },
   clic: () => jouer((a, t) => note(a, t, 880, 0.06, 0.04, 'triangle')),
   bip: () => jouer((a, t) => [660, 990, 1320].forEach((h, i) => note(a, t + i * 0.09, h, 0.1, 0.03, 'square'))),
   fer: () => jouer((a, t) => { note(a, t, 410, 0.35, 0.05, 'triangle'); note(a, t, 1130, 0.25, 0.03); }),
@@ -100,14 +101,13 @@ let passe = false;
 export async function traverser() {
   if (passe) return;
   passe = true;
-  son.ronron();
   const planche = Object.assign(new Image(), { src: `${import.meta.env.BASE_URL}img/milo-marche.webp` }), c = Object.assign(document.createElement('div'), { className: 'traverse' });
   c.setAttribute('aria-hidden', 'true');
   c.style.backgroundImage = `url(${planche.src})`;
   await planche.decode().catch(() => {});
   document.body.append(c);
   // chaque image avance d'exactement un vingt-quatrième de foulée : les pattes ne glissent pas
-  const L = c.offsetWidth, pas = (0.3048 * L) / 24, n = (l, f) => Array.from({ length: l }, (_, i) => f(i));
+  const L = c.offsetWidth, pas = (0.2562 * L) / 24, n = (l, f) => Array.from({ length: l }, (_, i) => f(i));
   const milieu = 24 * Math.max(1, Math.round((innerWidth / 2 + L * 0.35) / (24 * pas))), fin = Math.ceil((innerWidth + L) / pas) - milieu, assis = n(32, (i) => [24 + (i >> 1), milieu]);
   const film = [...n(milieu, (i) => [i % 24, i]), ...assis, ...n(45, () => [39, milieu]), ...n(7, () => [40, milieu]), ...n(28, () => [39, milieu]), ...assis.toReversed(), ...n(fin, (i) => [i % 24, milieu + i])];
   const montrer = ([image, x]) => { c.style.backgroundPosition = `${((image % 8) / 7) * 100}% ${(Math.floor(image / 8) / 5) * 100}%`; c.style.transform = `translateX(${x * pas - L}px)`; };

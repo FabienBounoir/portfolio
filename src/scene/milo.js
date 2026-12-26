@@ -18,7 +18,7 @@ const pos = (n) => V(...OS[n].slice(1));
 // volumes : [os, a, b, rayon a, rayon b, aplati en x]
 const VOLUMES = [
   ['bassin', V(0, 0.297, -0.18), V(0, 0.288, -0.08), 0.124, 0.137, 1], ['dos', V(0, 0.288, -0.08), V(0, 0.283, 0.03), 0.137, 0.134, 1], ['poitrail', V(0, 0.285, 0.03), V(0, 0.302, 0.15), 0.134, 0.11, 0.97],
-  ['cou', V(0, 0.325, 0.16), V(0, 0.42, 0.245), 0.096, 0.086, 1], ['tete', V(0, 0.47, 0.258), V(0, 0.461, 0.284), 0.087, 0.083, 1.14],
+  ['cou', V(0, 0.325, 0.16), V(0, 0.42, 0.245), 0.09, 0.074, 1], ['tete', V(0, 0.47, 0.258), V(0, 0.461, 0.284), 0.087, 0.083, 1.14],
   ['tete', V(0.021, 0.428, 0.349), V(-0.021, 0.428, 0.349), 0.029, 0.029, 1], ['tete', V(0, 0.407, 0.338), V(0, 0.402, 0.315), 0.023, 0.03, 1], ['tete', V(0, 0.488, 0.322), V(0, 0.451, 0.366), 0.022, 0.0135, 1],
   ['tete', V(0.054, 0.434, 0.282), V(-0.054, 0.434, 0.282), 0.05, 0.05, 1],
 ];
@@ -125,19 +125,19 @@ const PELAGE = /* glsl */ `
     r = max(r, joue * .6 * (1. - smoothstep(.003, .009, abs(length(vec2(p.y - .452, (p.z - .262) * .8)) - .034 + onde))) * step(p.y, .462));
     c = mix(c, clair, tete * .22 + joue * smoothstep(.47, .42, p.y) * .4);
     // lunettes crème autour des yeux
-    vec2 o = vec2(ax - .043, (p.y - .467) * .86);
-    c = mix(c, creme, tete * step(.28, p.z) * .85 * (1. - smoothstep(.019, .029, length(o))));
+    vec2 o = vec2(ax - .045, (p.y - .463) * .95);
+    c = mix(c, creme, tete * step(.28, p.z) * .4 * (1. - smoothstep(.018, .034, length(o))));
     // museau et menton blancs, arête du nez rousse
     vec3 q = (p - vec3(0., .413, .35)) / vec3(.056, .032, .05);
     float museau = smoothstep(1.25, .75, length(q) + (meche - .5) * .25) * tete;
     r *= 1. - museau;
-    c = mix(c, blanche, museau);
+    c = mix(c, vec3(1.08, .98, .87), museau);
     c = mix(c, roux, tete * smoothstep(.017, .009, ax) * smoothstep(.44, .456, p.y) * smoothstep(.325, .35, p.z) * .9);
     // plastron et ventre crème, au bord effiloché
-    vec3 b = (p - vec3(.004, .325, .235)) / vec3(.05, .075, .06);
-    float plastron = smoothstep(1.25, .5, length(b) + (meche - .5) * .3) * (1. - tete);
+    vec3 b = (p - vec3(0., .32, .235)) / vec3(.055, .085, .075);
+    float plastron = smoothstep(1.35, .75, length(b) + (meche - .5) * .16) * (1. - tete);
     r *= 1. - plastron * .9;
-    c = mix(c, mix(creme, blanche, .6), plastron * .9);
+    c = mix(c, vec3(1.05, .93, .79), plastron * .92);
     c = mix(c, creme, smoothstep(.2, .155, p.y + (meche - .5) * .03) * smoothstep(.085, .04, ax) * corps * .8);
     // bouts de pattes, avec les doigts dessinés
     c = mix(c, creme, smoothstep(.062, .036, p.y) * (1. - tete) * .8);
@@ -158,7 +158,7 @@ const POSES = {
   descend: { h: 0.3, ...deux({ bassin: [0.42], dos: [-0.05], poitrail: [-0.05], cou: [-0.25], tete: [-0.1], av1: [-0.8], av2: [0.1], av3: [0.3], ar1: [-0.6], ar2: [1.0], ar3: [-0.8], ar4: [0.5], q1: [0.7], q2: [0.3], q3: [0.1] }) },
   assis: { h: 0.132, z: 0.045, ...deux({ bassin: [-0.57], dos: [0.02], poitrail: [0.01], cou: [0.3], tete: [0.3], av1: [0.54], av2: [0.02], av3: [0], ar1: [-0.68], ar2: [1.62], ar3: [-1.55], ar4: [1.33], q1: [-0.49, 0.44, 0.44], q2: [0.24, 0.74, 0.7], q3: [0.28, 0.67, 0.31], q4: [0.05, 0.5, 0.06], q5: [0.16, 0.35, 0.02] }) },
   couche: { h: 0.122, ...deux({ bassin: [0], dos: [0], poitrail: [-0.05], cou: [-0.06], tete: [0.05], av1: [-1.02, 0, 0.08], av2: [-0.46], av3: [1.3], ar1: [-0.95, 0, 0.3], ar2: [1.75], ar3: [-1.55], ar4: [0.75], q1: [-0.62, 0.8], q2: [0.25, 0.75], q3: [0.1, 0.6], q4: [0, 0.5], q5: [0, 0.45] }) },
-  dort: { h: 0.115, ...deux({ bassin: [0, -0.35], dos: [0, 0.72], poitrail: [0.08, 0.66], cou: [0.62, 0.62], tete: [0.42, 0.4, 0.22], av1: [-0.9, 0, 0.1], av2: [1.7], av3: [0.2], ar1: [-1, 0, 0.25], ar2: [1.75], ar3: [-1.5], ar4: [0.75], q1: [-0.62, -1.05], q2: [0.2, -0.85], q3: [0.12, -0.75], q4: [0.06, -0.7], q5: [0, -0.6] }) },
+  dort: { h: 0.115, ...deux({ bassin: [0, -0.35], dos: [0, 0.72], poitrail: [0.08, 0.66], cou: [0.62, 0.62], tete: [0.42, 0.4, 0.22], av1: [0.75, 0, 0.1], av2: [-2.2], av3: [1.35], ar1: [-1, 0, 0.25], ar2: [1.75], ar3: [-1.5], ar4: [0.75], q1: [-0.62, -1.05], q2: [0.2, -0.85], q3: [0.12, -0.75], q4: [0.06, -0.7], q5: [0, -0.6] }) },
 };
 
 /* ---------- la marche : on pose le pied au sol, et la patte s'y adapte ---------- */
@@ -168,7 +168,7 @@ const mele = (a, b, t) => a + (b - a) * t;
 /** L'allure pour une vitesse : foulée (m), part du temps au sol, et de la marche (0) au trot (1). */
 export function allure(v) {
   const trot = entre(0.6, 1.05, v);
-  return { foulee: 0.13 + 0.12 * Math.min(1, v / 0.7), sol: mele(0.64, 0.52, trot), trot };
+  return { foulee: 0.11 + 0.1 * Math.min(1, v / 0.7), sol: mele(0.64, 0.52, trot), trot };
 }
 /** Où est un pied à l'instant u du cycle : au sol il recule à la vitesse exacte du corps, puis se lève et revient devant. */
 function pas(u, { foulee: f, sol }, haut) {
@@ -220,6 +220,7 @@ export function creerMilo() {
   const os = {}, racine = new THREE.Group();
   for (const [k, [parent]] of Object.entries(OS)) {
     const b = (os[k] = new THREE.Bone());
+    b.name = k;
     b.position.copy(pos(k)).sub(parent ? pos(parent) : V(0, 0, 0));
     (parent ? os[parent] : racine).add(b);
   }
@@ -231,6 +232,7 @@ export function creerMilo() {
   corps.bind(new THREE.Skeleton(Object.values(os)), new THREE.Matrix4());
 
   /* la tête : oreilles, yeux, truffe et moustaches, rigides */
+  os.tete.scale.setScalar(1.17); // une grosse tête, de grands yeux : c'est ce qui le rend mignon
   const T = new THREE.Group();
   T.position.copy(pos('tete')).negate();
   os.tete.add(T);
@@ -262,9 +264,9 @@ export function creerMilo() {
     o.position.set(s * 0.061, 0.513, 0.255);
     o.rotation.set(-0.06, s * 0.42, -s * 0.4);
     o.updateMatrix();
-    for (let i = 0; i < 9; i++) { // le duvet part du bord intérieur et s'ouvre en éventail
-      const u = i / 8, x = -s * (0.03 - u * 0.045);
-      poils.push(trait(V(x, 0.004, 0.016), V(x * 0.7 + s * 0.004, 0.022 + 0.012 * Math.sin(u * 3), 0.025), V(x * 0.35 + s * u * 0.012, 0.045 + 0.014 * Math.sin(u * 3.1), 0.016), 0.0011).applyMatrix4(o.matrix));
+    for (let i = 0; i < 5; i++) { // le duvet part du bord intérieur et s'ouvre en éventail
+      const u = i / 4, x = -s * (0.03 - u * 0.045);
+      poils.push(trait(V(x, 0.004, 0.016), V(x * 0.7 + s * 0.004, 0.022 + 0.012 * Math.sin(u * 3), 0.025), V(x * 0.35 + s * u * 0.012, 0.045 + 0.014 * Math.sin(u * 3.1), 0.016), 0.0007).applyMatrix4(o.matrix));
     }
     return o;
   };
@@ -277,27 +279,28 @@ export function creerMilo() {
     s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vOeil;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvOeil = position / .0188;');
     s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vOeil; uniform float pupille;').replace('#include <color_fragment>', `
       float d = length(vOeil.xy), fibre = .88 + .16 * sin(atan(vOeil.y, vOeil.x) * 34.) * sin(atan(vOeil.y, vOeil.x) * 13. + 1.);
-      vec3 iris = mix(vec3(.60, .47, .10), vec3(.33, .41, .12), smoothstep(.2, .62, d)) * fibre;
-      iris = mix(iris, vec3(.07, .11, .03), smoothstep(.72, .95, d));
-      diffuseColor.rgb = mix(vec3(.004), iris, smoothstep(.92, 1.06, length(vOeil.xy / vec2(mix(.17, .6, pupille), mix(.66, .7, pupille)))));`);
+      vec3 iris = mix(vec3(.50, .40, .12), vec3(.30, .34, .12), smoothstep(.5, .85, d)) * fibre;
+      iris = mix(iris, vec3(.07, .11, .03), smoothstep(.78, .98, d) * .9);
+      diffuseColor.rgb = mix(vec3(.004), iris, smoothstep(.92, 1.06, length(vOeil.xy / vec2(mix(.54, .72, pupille), mix(.6, .72, pupille)))));`);
   };
   const yeux = [1, -1].map((s) => {
     const o = new THREE.Group();
     const iris = new THREE.Mesh(new THREE.SphereGeometry(0.0188, 28, 20), oeil);
-    const reflet = new THREE.Mesh(new THREE.SphereGeometry(0.0031, 8, 8), new THREE.MeshBasicMaterial({ color: '#fff' }));
-    reflet.position.set(0.0055, 0.0065, 0.0175);
-    const cerne = new THREE.Mesh(new THREE.SphereGeometry(0.0212, 24, 16), contour);
+    const reflet = new THREE.Mesh(new THREE.SphereGeometry(0.0042, 12, 10), new THREE.MeshBasicMaterial({ color: '#fff' }));
+    reflet.position.set(0.005, 0.007, 0.0158);
+    const cerne = new THREE.Mesh(new THREE.SphereGeometry(0.0209, 24, 16), contour);
     cerne.position.z = -0.0062;
     // paupière : une coquille rousse qui descend
     const paup = new THREE.Mesh(new THREE.SphereGeometry(0.0207, 24, 12, 0, 7, 0, Math.PI / 2), paupiere);
     o.add(cerne, iris, reflet, paup);
-    o.scale.set(1.2, 0.98, 0.78);
-    o.position.set(s * 0.043, 0.467, peau(s * 0.043, 0.467) - 0.0078);
-    o.rotation.set(0, s * 0.42, s * 0.24);
+    o.scale.set(1.16, 1.08, 0.85);
+    o.position.set(s * 0.045, 0.463, peau(s * 0.045, 0.463) - 0.0092);
+    iris.rotation.y = -s * 0.24; // les yeux sont sur les côtés, mais le regard va droit devant
+    o.rotation.set(0, s * 0.42, s * 0.08);
     o.userData.paup = paup;
     return o;
   });
-  const truffe = new THREE.Mesh(new THREE.SphereGeometry(0.0105, 16, 12), std('#b9665a', { roughness: 0.42 }));
+  const truffe = new THREE.Mesh(new THREE.SphereGeometry(0.0088, 16, 12), std('#d98880', { roughness: 0.42 }));
   truffe.scale.set(1.25, 0.8, 0.7);
   truffe.position.set(0, 0.449, peau(0, 0.449) + 0.001);
   // la bouche : un trait sous la truffe, puis deux petites babines qui remontent
@@ -305,8 +308,7 @@ export function creerMilo() {
   bouche.add(new THREE.Mesh(trait(lev(0, 0.442), lev(0, 0.437), lev(0, 0.431), 0.0012), brun));
   for (const s of [1, -1]) bouche.add(new THREE.Mesh(trait(lev(0, 0.431), lev(s * 0.01, 0.42), lev(s * 0.021, 0.4275), 0.0012), brun));
   for (const s of [1, -1]) {
-    for (let i = 0; i < 6; i++) { const y = 0.436 - (i % 3) * 0.007, x = 0.026 + (i > 2 ? 0.009 : 0); poils.push(trait(V(s * x, y, peau(x, y)), V(s * 0.1, y + 0.02 - i * 0.007, 0.375 - i * 0.004), V(s * (0.182 - i * 0.007), y + 0.004 - i * 0.012, 0.325 - i * 0.006), 0.00075)); }
-    for (let i = 0; i < 2; i++) poils.push(trait(V(s * 0.04, 0.488, peau(0.04, 0.488)), V(s * (0.05 + i * 0.01), 0.514, 0.35), V(s * (0.064 + i * 0.02), 0.532 - i * 0.01, 0.342), 0.0005)); // sourcils
+    for (let i = 0; i < 6; i++) { const y = 0.436 - (i % 3) * 0.007, x = 0.026 + (i > 2 ? 0.009 : 0); poils.push(trait(V(s * x, y, peau(x, y)), V(s * 0.1, y + 0.02 - i * 0.007, 0.375 - i * 0.004), V(s * (0.182 - i * 0.007), y + 0.004 - i * 0.012, 0.325 - i * 0.006), 0.0005)); }
   }
   const moustaches = new THREE.Mesh(mergeGeometries(poils), new THREE.MeshBasicMaterial({ color: '#f4ead9' }));
   T.add(...oreilles, ...yeux, truffe, bouche, moustaches);
@@ -347,7 +349,7 @@ export function creerMilo() {
     for (const n of noms) { actuel[n].lerp(cible[n], n[0] === 'a' || o.sec ? k : Math.max(k, marche * Math.min(1, dt * 14))); os[n].rotation.set(actuel[n].x, actuel[n].y, actuel[n].z, 'YXZ'); }
     h += (p.h - h) * k;
     dz += ((p.z ?? 0) - dz) * k;
-    os.bassin.position.set(0, h - (0.017 - 0.005 * Math.cos(2 * a - 0.6)) * marche, OS.bassin[3] + dz);
+    os.bassin.position.set(0, h - (0.007 - 0.004 * Math.cos(2 * a - 0.6)) * marche, OS.bassin[3] + dz);
     const tenue = Math.max(marche, ancre);
     if (tenue > 0.01) {
       M.identity();
@@ -362,7 +364,7 @@ export function creerMilo() {
           const n = (avant ? 'av' : 'ar') + c, e = pas(cycle + demi - (avant ? retard : 0), al, avant ? 0.05 : 0.036);
           // le talon se lève en fin d'appui, le pied se replie, puis se rouvre avant de se poser
           const pied = e.air ? mele(mele(0.65, 1.15, entre(0, 0.3, e.air)), 0, entre(0.3, 0.92, e.air)) : 0.65 * entre(0.72, 1, e.sol), leve = pied * marche, bout = OS[n + (avant ? 3 : 4)];
-          W.set(bout[1], bout[2] + (e.y + 0.035 * Math.sin(pied) * (1 - e.air)) * marche, bout[3] + (e.z + (avant ? 0.004 : 0.012)) * marche + (avant ? 0 : 0.165 * ancre));
+          W.set(bout[1], bout[2] + (e.y + 0.035 * Math.sin(pied) * (1 - e.air)) * marche, bout[3] + (e.z + (avant ? 0.012 : -0.04)) * marche + (avant ? 0 : 0.165 * ancre));
           let angles;
           if (avant) {
             os[n + 1].position.z = OS[n + 1][3] - OS.poitrail[3] + 0.38 * e.z * marche; // l'omoplate accompagne la foulée
@@ -383,10 +385,10 @@ export function creerMilo() {
     // clignements ; content, il plisse les yeux
     clin -= dt;
     if (clin < -0.14) clin = 2 + Math.random() * 4;
-    const voulu = pose === 'dort' ? 1 : clin < 0 ? 1 : o.content ? 0.72 : 0.17;
+    const voulu = pose === 'dort' ? 1 : clin < 0 ? 1 : o.content ? 0.72 : 0.06;
     ferme = o.sec ? voulu : THREE.MathUtils.damp(ferme, voulu, 22, dt);
-    // pupilles en fente au soleil, rondes le soir
-    pupille.value = 0.25 + 0.65 * (o.nuit ?? 0);
+    // pupilles ovales au soleil, toutes rondes le soir
+    pupille.value = 0.45 + 0.55 * (o.nuit ?? 0);
     for (const y of yeux) y.userData.paup.rotation.x = -1.12 + ferme * 2.3;
     oreilles.forEach((x, i) => { x.rotation.y = (i ? -1 : 1) * (0.42 + 0.25 * Math.max(0, Math.sin(t * 0.7 + i * 2) - 0.93) * 14 * 0.3); });
   }
