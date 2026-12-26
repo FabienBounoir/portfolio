@@ -1,12 +1,13 @@
 import './pages.css';
 import './oeufs.js';
 import { compter, simuler, HZ } from './repetitions.js';
+import { allumer } from './veille.js';
 
 const $ = (s) => document.querySelector(s);
 const toile = $('#courbe'), ctx = toile.getContext('2d'), calme = matchMedia('(prefers-reduced-motion: reduce)').matches;
-const VITESSE = 4; // la série défile quatre fois plus vite qu'en vrai
+const VITESSE = 2; // la série défile deux fois plus vite qu'en vrai
 const PISTES = { curl: [[3, 1], [4, 1], [8, 0.22]], developpe: [[1, 2.2], [0, 2.2], [3, 1]], presse: [[1, 2.2], [0, 2.2], [3, 1]] };
-let cycle = 0;
+let cycle = 0, scene = null;
 
 $('#reps').oninput = (e) => ($('#nb').textContent = e.target.value);
 
@@ -29,12 +30,13 @@ function tracer(signal, fin, exercice, sommets) {
   });
 }
 
-$('#lancer').onclick = () => {
+$('#lancer').onclick = async () => {
   const moi = ++cycle, exercice = $('[name=exercice]:checked').value, voulu = +$('#reps').value;
   const signal = simuler(exercice, voulu), total = compter(signal, HZ);
   let t0, dernier = -9, vu = { reps: 0, sommets: [] };
   const finir = () => {
     tracer(signal, signal.length, exercice, total.sommets);
+    scene?.finir(total.reps);
     const juste = total.reps === voulu;
     $('#verdict').textContent = exercice === 'presse' ? 'Rien à compter.' : `${total.reps} répétitions comptées.`;
     $('#explication').textContent =
@@ -42,6 +44,10 @@ $('#lancer').onclick = () => {
       : juste ? 'C’est le bon compte. Les traits verticaux sont les gestes repérés.'
       : `Il y en avait ${voulu}. Ça arrive aussi à la vraie montre : on corrige avec la couronne.`;
   };
+  $('#verdict').textContent = 'En place…';
+  $('#explication').textContent = 'La série défile deux fois plus vite qu’en vrai.';
+  await scene?.approcher(exercice, voulu);
+  if (moi !== cycle) return;
   if (calme) return finir();
   const image = (t) => {
     if (moi !== cycle) return;
@@ -54,8 +60,16 @@ $('#lancer').onclick = () => {
       $('#verdict').textContent = vu.reps ? `${vu.reps}` : 'J’écoute le poignet…';
     }
     tracer(signal, fin, exercice, vu.sommets);
+    scene?.suivre(signal, fin, vu.reps);
     requestAnimationFrame(image);
   };
-  $('#explication').textContent = 'La série défile quatre fois plus vite qu’en vrai.';
   requestAnimationFrame(image);
 };
+// choisir un exercice emmène la caméra au bon poste
+document.querySelectorAll('[name=exercice]').forEach((r) => (r.onchange = () => { cycle++; scene?.choisir(r.value); ctx.clearRect(0, 0, toile.width, toile.height); $('#verdict').textContent = 'Prêt.'; }));
+
+allumer($('#salle'), async (canvas, eteindre) => (await import('./salle3d.js')).monter(canvas, { lancer: () => $('#lancer').click(), pistes: PISTES }, eteindre), (s) => {
+  scene = s;
+  // une première série part toute seule, quand la scène est bien en vue
+  if (s && !calme) new IntersectionObserver(([e], o) => { if (e.isIntersecting) { o.disconnect(); if (!cycle) $('#lancer').click(); } }, { threshold: 0.7 }).observe($('#salle'));
+});

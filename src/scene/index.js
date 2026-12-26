@@ -79,8 +79,20 @@ function barre() {
   return { g, plier, charger(k) { n = k; voulu = Math.max(0, k - 3) * 0.32; }, get n() { return n; } };
 }
 
-function montre(reps) {
-  // une grande Apple Watch sur son socle : elle compte les répétitions de la barre
+/** L'écran de la montre du bureau : elle compte les répétitions de la barre. */
+const cadran = (reps) => (c, L, H) => {
+  const r = reps();
+  c.fillStyle = '#000'; c.fillRect(0, 0, L, H);
+  c.lineWidth = 16; c.lineCap = 'round';
+  c.strokeStyle = '#3a3222'; c.beginPath(); c.arc(L / 2, H * 0.46, 98, 0, 7); c.stroke();
+  c.strokeStyle = C.or; c.beginPath(); c.arc(L / 2, H * 0.46, 98, -PI / 2, -PI / 2 + (r.part || 0.001) * 2 * PI); c.stroke();
+  c.textAlign = 'center'; c.textBaseline = 'middle';
+  c.fillStyle = C.or; c.font = police(r.gros.length > 2 ? 62 : 118, 800); c.fillText(r.gros, L / 2, H * 0.49);
+  c.fillStyle = '#fff'; c.font = police(30, 600); c.fillText(r.petit, L / 2, H * 0.88);
+};
+
+/** Une grande Apple Watch sur son socle ; `peindre` dessine son écran. */
+export function montre(peindre, px = 256) {
   const g = groupe(1.02, 0, -0.62);
   g.rotation.y = 0.42;
   g.add(tour([[0, 0], [0.17, 0], [0.17, 0.02], [0.05, 0.05], [0.022, 0.09], [0.022, 0.6], [0, 0.6]], metal()));
@@ -89,16 +101,7 @@ function montre(reps) {
   t.add(boite(0.42, 0.5, 0.11, mat('#15161a', { roughness: 0.25, metalness: 0.7 }), 0, -0.25, 0, 0.055), boite(0.3, 0.3, 0.045, C.or, 0, 0.2, -0.03, 0.022), boite(0.3, 0.3, 0.045, C.or, 0, -0.5, -0.03, 0.022), tourner(tube(0.034, 0.03, metal(C.or), 0.215, 0.07, 0), 0, 0, PI / 2));
   t.children.at(-1).position.set(0.218, 0.08, 0);
   for (let i = 0; i < 4; i++) t.add(tourner(tube(0.012, 0.005, '#8d7a4e', 0, 0, 0), PI / 2)), t.children.at(-1).position.set(0, -0.3 - i * 0.045, -0.006);
-  const e = ecran(0.35, 0.43, 256, 12, (c, L, H) => {
-    const r = reps();
-    c.fillStyle = '#000'; c.fillRect(0, 0, L, H);
-    c.lineWidth = 16; c.lineCap = 'round';
-    c.strokeStyle = '#3a3222'; c.beginPath(); c.arc(L / 2, H * 0.46, 98, 0, 7); c.stroke();
-    c.strokeStyle = C.or; c.beginPath(); c.arc(L / 2, H * 0.46, 98, -PI / 2, -PI / 2 + (r.part || 0.001) * 2 * PI); c.stroke();
-    c.textAlign = 'center'; c.textBaseline = 'middle';
-    c.fillStyle = C.or; c.font = police(r.gros.length > 2 ? 62 : 118, 800); c.fillText(r.gros, L / 2, H * 0.49);
-    c.fillStyle = '#fff'; c.font = police(30, 600); c.fillText(r.petit, L / 2, H * 0.88);
-  });
+  const e = ecran(0.35, 0.43, px, 12, peindre);
   e.position.z = 0.0565;
   const f = figerSurPlace(t);
   f.rotation.x = -0.12;
@@ -276,7 +279,7 @@ export async function creerScene({ trouver = () => {}, son = {} } = {}) {
   carte.position.set(-1.7, 1.45, -2.286);
   const panneau = ecran(1.2, 0.36, 1056, 1, (c, L, H) => peindreLed(c, L, H, etat.express > 0 ? [['M', 'Milo Express', 'miaou'], ...rangees(2)] : rangees(3)));
   panneau.position.set(1.15, SOL + 1.39, 4.862);
-  const mi = miroir(), tv = tele(etat), m = montre(() => (b.n > 5 ? { gros: 'Record', petit: 'la barre plie', part: 1 } : { gros: String(etat.reps), petit: etat.repos ? 'repos' : 'répétitions', part: etat.reps / 8 }));
+  const mi = miroir(), tv = tele(etat), m = montre(cadran(() => (b.n > 5 ? { gros: 'Record', petit: 'la barre plie', part: 1 } : { gros: String(etat.reps), petit: etat.repos ? 'repos' : 'répétitions', part: etat.reps / 8 })));
   const nom = affiche(1.5, 0.15, 768, (c, L, H) => { c.fillStyle = C.bleu; c.fillRect(0, 0, L, H); c.fillStyle = '#fff'; c.font = police(54, 800); c.textBaseline = 'middle'; c.fillText('Comédie', 24, H / 2 + 5); ['#ef7d00', '#0a5cab'].forEach((k, i) => { c.beginPath(); c.fillStyle = '#fff'; c.arc(L - 46 - i * 68, H / 2, 29, 0, 7); c.fill(); c.beginPath(); c.fillStyle = k; c.arc(L - 46 - i * 68, H / 2, 26, 0, 7); c.fill(); c.fillStyle = '#fff'; c.textAlign = 'center'; c.font = police(36, 800); c.fillText(String(2 - i), L - 46 - i * 68, H / 2 + 4); }); });
   nom.position.set(-0.2, SOL + 0.99, 5.09);
   const plaque = bloc(1.54, 0.19, 0.03, C.noir, -0.2, SOL + 0.895, 5.073);

@@ -288,7 +288,7 @@ export const creerAtelier = (garage, immobile) => async ({ son = {} } = {}) => {
   });
 
   /* Milo surveille le Raspberry Pi */
-  const milo = creerMilo(), w = new THREE.Vector3(), pose = { pose: 'assis' };
+  const milo = creerMilo(), w = new THREE.Vector3(), pose = { pose: 'assis', sec: immobile };
   milo.objet.position.set(-3.62, 0.87, 0.42);
   milo.objet.rotation.y = 0.75;
   scene.add(milo.objet);

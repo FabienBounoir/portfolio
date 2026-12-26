@@ -170,7 +170,10 @@ html:not(.nuit) .ile-nuit, .nuit .ile-jour { display: none; }
 .atelier .pont span { color: inherit; }
 .atelier .serveur { grid-column: 1 / -1; }
 .atelier :is(.serveur, .poste) { border: 3px solid var(--etat); }
-.garage.vivant { position: relative; aspect-ratio: 16 / 9; border-radius: 0.9rem; overflow: hidden; background: linear-gradient(light-dark(#a9d0ee, #0b1331), light-dark(#e6f1f8, #26356e) 60%); }
+.vivant:is(.garage, .salle) { position: relative; aspect-ratio: 16 / 9; border-radius: 0.9rem; overflow: hidden; }
+.salle:not(.vivant) { display: none; }
+.salle.vivant { background: #2b3038; }
+.garage.vivant { background: linear-gradient(light-dark(#a9d0ee, #0b1331), light-dark(#e6f1f8, #26356e) 60%); }
 .vivant canvas { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; transition: opacity 0.6s; touch-action: pan-y; }
 .pret canvas { opacity: 1; }
 .vivant .atelier { position: absolute; inset: 0; display: block; pointer-events: none; opacity: 0; transition: opacity 0.6s 0.2s; }
@@ -221,7 +224,7 @@ html:not(.nuit) .ile-nuit, .nuit .ile-jour { display: none; }
   .cartel dd { margin-bottom: 0.8rem; }
   .chiffres td { white-space: normal; }
   .atelier .pont { min-height: 0; }
-  .garage.vivant { aspect-ratio: 1.12; }
+  .vivant:is(.garage, .salle) { aspect-ratio: 1.12; }
   .vivant .atelier > * { font-size: 0.82rem; }
   /* vue d'ensemble trop petite pour quatre noms : une pastille de couleur suffit sur les écrans */
   [data-plan='tout'] .poste strong, [data-plan='tout'] :is(.poste, .serveur) span { display: none; }

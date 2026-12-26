@@ -1,6 +1,7 @@
 import './pages.css';
 import { son } from './oeufs.js';
 import { creerGarage } from './garage.js';
+import { allumer } from './veille.js';
 
 const $ = (s) => document.querySelector(s), $$ = (s) => [...document.querySelectorAll(s)];
 const journal = $('#journal'), cadre = $('#garage'), serveur = $('#serveur'), postes = $$('.poste'), ponts = $$('.pont');
@@ -46,20 +47,9 @@ setInterval(() => {
 }, 100);
 afficher();
 
-/** La scène remplace le schéma si la machine sait faire de la 3D ; ses textes deviennent des étiquettes. */
-async function allumer() {
-  const canvas = document.createElement('canvas');
-  canvas.setAttribute('aria-hidden', 'true');
-  cadre.prepend(canvas);
-  cadre.classList.add('vivant');
-  const eteindre = () => { scene?.detruire(); scene = null; canvas.remove(); cadre.classList.remove('vivant', 'pret'); for (const e of [serveur, ...postes]) e.style.translate = ''; };
-  try {
-    const { monter } = await import('./garage3d.js');
-    scene = await monter(canvas, garage, [serveur, ...postes], eteindre);
-    cadre.classList.add('pret');
-  } catch (e) { console.warn('3D indisponible :', e); eteindre(); }
-}
-if (!navigator.connection?.saveData && document.createElement('canvas').getContext('webgl2')) {
-  const vigie = new IntersectionObserver(([e]) => { if (e.isIntersecting) { vigie.disconnect(); allumer(); } }, { rootMargin: '900px' });
-  vigie.observe(cadre);
-}
+// La scène remplace le schéma si la machine sait faire de la 3D ; ses textes deviennent des étiquettes.
+const etiquettes = [serveur, ...postes];
+allumer(cadre, async (canvas, eteindre) => (await import('./garage3d.js')).monter(canvas, garage, etiquettes, eteindre), (s) => {
+  scene = s;
+  if (!s) for (const e of etiquettes) e.style.translate = '';
+});

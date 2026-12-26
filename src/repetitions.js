@@ -99,10 +99,11 @@ export const HZ = 50;
 /** Un poignet simulé : `reps` répétitions irrégulières, avec le bruit d'une vraie main. */
 export function simuler(exercice, reps, hasard = Math.random) {
   const bruit = (a) => (hasard() + hasard() + hasard() - 1.5) * a, out = [];
-  const poser = (theta, vitesse, pousse) => out.push([
+  // les neuf mesures, puis le geste lui-même (angle, avancée) : il sert à animer la scène, le compteur ne le regarde pas
+  const poser = (theta, vitesse, pousse, part = 0) => out.push([
     bruit(0.03) + pousse * Math.sin(theta), bruit(0.03) - pousse * Math.cos(theta), bruit(0.03),
     Math.sin(theta) + bruit(0.02), -Math.cos(theta) + bruit(0.02), bruit(0.03),
-    bruit(0.12), bruit(0.12), vitesse + bruit(0.15),
+    bruit(0.12), bruit(0.12), vitesse + bruit(0.15), theta, part,
   ]);
   const attendre = (s, theta = 0.1) => { for (let i = 0; i < s * HZ; i++) poser(theta, 0, 0); };
   // Saisir l'haltère au sol, puis le reposer : le poignet vient d'une autre posture.
@@ -121,9 +122,9 @@ export function simuler(exercice, reps, hasard = Math.random) {
       const u = i / HZ / d, ou = u ** 3 * (10 - 15 * u + 6 * u * u);
       const vit = (30 * u * u * (1 - u) ** 2) / d, acc = (60 * u * (1 - u) * (1 - 2 * u)) / (d * d);
       const part = sens > 0 ? ou : 1 - ou;
-      if (exercice === 'curl') poser(0.1 + 2.1 * part, 2.1 * vit * sens, 0);
-      else if (exercice === 'developpe') poser(0.1 + 0.12 * part, 0.12 * vit * sens, 0.045 * acc * sens); // 45 cm de course, en g
-      else poser(0.1, 0, 0); // presse à cuisses : le poignet ne bouge pas
+      if (exercice === 'curl') poser(0.1 + 2.1 * part, 2.1 * vit * sens, 0, part);
+      else if (exercice === 'developpe') poser(0.1 + 0.12 * part, 0.12 * vit * sens, 0.045 * acc * sens, part); // 45 cm de course, en g
+      else poser(0.1, 0, 0, part); // presse à cuisses : le poignet ne bouge pas
     }
     attendre(0.15 + hasard() * 0.2);
   }
