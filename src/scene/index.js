@@ -5,6 +5,7 @@ import { peindreLed, rangees } from '../led.js';
 import { PI, C, mat, lueur, metal, laque, piece, boite, bloc, tube, boule, tour, extruder, profil, groupe, tourner, figer, figerSurPlace, souffler, ombre, ecran, affiche, police } from './outils.js';
 import { decor, voie, voiture, disque, SOL, LAMPADAIRES } from './decor.js';
 import { creerMilo, creerVie } from './milo.js';
+import { neon } from './neon.js';
 
 /* ---------- trams ---------- */
 
@@ -241,9 +242,9 @@ export async function creerScene({ trouver = () => {}, son = {} } = {}) {
   const cadre = (w, h, x, y, z, peindre, ry = 0) => { const g = groupe(x, y, z, boite(w + 0.05, h + 0.05, 0.03, C.bois, 0, -h / 2 - 0.025, 0, 0.006), affiche(w, h, 384, peindre)); g.children[1].position.z = 0.017; g.rotation.y = ry; scene.add(g); };
   cadre(0.42, 0.56, 3.12, 1.95, -2.62, (c, L, H) => { c.fillStyle = '#1a1a1c'; c.fillRect(0, 0, L, H); c.strokeStyle = c.fillStyle = C.or; c.lineWidth = 26; c.lineCap = 'round'; c.lineJoin = 'round'; c.beginPath(); c.moveTo(78, H * 0.36); c.lineTo(L / 2, H * 0.44); c.lineTo(L - 78, H * 0.36); c.stroke(); for (const s of [-1, 1]) { c.beginPath(); c.roundRect(L / 2 + s * 106 - 17, H * 0.36 - 58, 34, 116, 12); c.fill(); c.beginPath(); c.roundRect(L / 2 + s * 142 - 9, H * 0.36 - 22, 18, 44, 7); c.fill(); } c.fillStyle = '#fff'; c.textAlign = 'center'; c.font = police(46, 800); c.fillText('Muscouns', L / 2, H * 0.74); });
   cadre(0.5, 0.36, -3.47, 2.35, 0.62, (c, L, H) => { c.fillStyle = '#f7efe0'; c.fillRect(0, 0, L, H); [['#0a5cab', 0.3], ['#ee7a06', 0.45], ['#b9c900', 0.6], ['#287431', 0.75]].forEach(([k, y], i) => { c.strokeStyle = k; c.lineWidth = 15; c.lineJoin = 'round'; c.beginPath(); c.moveTo(26, H * y); c.lineTo(L * (0.25 + i * 0.09), H * y); c.lineTo(L * (0.42 + i * 0.09), H * (1.02 - y)); c.lineTo(L - 26, H * (1.02 - y)); c.stroke(); }); }, PI / 2);
-  const neon = affiche(1.5, 0.5, 768, (c, L, H) => { c.textAlign = 'center'; c.textBaseline = 'middle'; c.font = `italic ${police(190, 300)}`; c.lineJoin = 'round'; for (const [b, w, k] of [[60, 10, '#ff5a1f'], [22, 7, '#ff9a4a'], [0, 3.5, '#fff1df']]) { c.shadowColor = '#ff6a1a'; c.shadowBlur = b; c.lineWidth = w; c.strokeStyle = k; c.strokeText('bouns', L / 2, H / 2); } }, { transparent: true, toneMapped: false });
-  neon.position.set(-1.72, 2.35, -2.625);
-  scene.add(neon);
+  const enseigne = neon();
+  enseigne.position.set(-1.72, 2.36, -2.65);
+  scene.add(enseigne);
 
   await souffler();
   /* la barre monte et descend, la montre compte, puis repos */
@@ -329,7 +330,7 @@ export async function creerScene({ trouver = () => {}, son = {} } = {}) {
   soleil.shadow.radius = 4;
   const ciel = new THREE.HemisphereLight('#fff', '#fff', 1);
   const point = (c, x, y, z, r) => { const l = new THREE.PointLight(c, 0, r, 1.5); l.position.set(x, y, z); scene.add(l); return l; };
-  const lum = { lampe: point('#ffcf8a', -2.45, 1.38, -2.05, 4.5), ecran: point('#5a9cff', -1.6, 1.5, -1.6, 4), neon: point('#ff7a2e', -1.72, 2.3, -2.2, 3.2), atelier: point('#ffb067', 1.4, 2.5, 2.1, 4.5), rue: point('#ffc46b', 0.6, 0.9, 5.3, 4.5), salon: point('#ffb873', 1.3, 2.6, -0.4, 6.5) };
+  const lum = { lampe: point('#ffcf8a', -2.45, 1.38, -2.05, 4.5), ecran: point('#5a9cff', -1.6, 1.5, -1.6, 4), neon: point('#ffb45e', -1.72, 2.3, -2.2, 3.2), atelier: point('#ffb067', 1.4, 2.5, 2.1, 4.5), rue: point('#ffc46b', 0.6, 0.9, 5.3, 4.5), salon: point('#ffb873', 1.3, 2.6, -0.4, 6.5) };
   const globe = new THREE.MeshStandardMaterial({ color: '#fff4d8', emissive: '#ffcf80', emissiveIntensity: 0 });
   for (const [x, z] of LAMPADAIRES) scene.add(boule(0.085, globe, x, SOL + 1.51, z));
   scene.add(soleil, soleil.target, ciel);
