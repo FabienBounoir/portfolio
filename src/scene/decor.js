@@ -205,13 +205,7 @@ function salon() {
   for (let i = 0; i < 17; i++) p.add(piece(new THREE.TorusGeometry(0.062, 0.013, 6, 18), '#c9a877', 0, 0.06 + i * 0.0215, 0, PI / 2));
   p.add(tube(0.3, 0.03, cr, 0, 0.42, 0, 0.36), tube(0.36, 0.03, cr, 0, 0.45, 0, 0.36), piece(new THREE.TorusGeometry(0.37, 0.078, 14, 48), cr, 0, 0.53, 0, PI / 2), boule(0.035, C.rouge, 0.42, 0.24, 0.12), cable([[0.36, 0.5, 0.12], [0.42, 0.4, 0.12], [0.42, 0.26, 0.12]], 0.004, C.blanc, 8));
   g.add(p);
-  // litière connectée
-  const l = groupe(-3.02, 0, 2.1);
-  l.rotation.y = 0.9;
-  l.add(boite(0.64, 0.24, 0.6, C.blanc, 0, 0.02, 0, 0.07), boule(0.34, laque(C.blanc), 0, 0.47, 0), tourner(tube(0.215, 0.03, C.gris, 0, 0.4, 0.3), PI / 2), tourner(tube(0.195, 0.034, '#39424f', 0, 0.4, 0.3), PI / 2));
-  l.children[2].position.set(0, 0.45, 0.315);
-  l.children[3].position.set(0, 0.45, 0.33);
-  g.add(l, tourner(piece(new THREE.TorusGeometry(0.05, 0.02, 8, 20), C.rouge, 0.1, 0.02, 0.9), PI / 2)); // jouet
+  g.add(tourner(piece(new THREE.TorusGeometry(0.05, 0.02, 8, 20), C.rouge, 0.1, 0.02, 0.9), PI / 2)); // jouet
   g.add(groupe(-3.05, 0, -1.15, tour([[0, 0], [0.09, 0], [0.12, 0.05], [0.1, 0.05], [0.09, 0.02], [0, 0.02]], C.bleu, 0, 0, 0.18), tour([[0, 0], [0.09, 0], [0.12, 0.05], [0.1, 0.05], [0.09, 0.02], [0, 0.02]], C.orange, 0, 0, -0.1), tube(0.092, 0.01, '#8a5a34', 0, 0.022, -0.1)));
   return g;
 }

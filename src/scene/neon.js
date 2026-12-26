@@ -1,51 +1,44 @@
-// Le néon « bouns » : un seul tube par lettre, et le « o » a des oreilles de chat.
+// Le néon « bouns » : une écriture à la main, d'un seul geste, et le « s » qui revient souligner le mot.
 import * as THREE from 'three';
-import { cable, ecran, extruder, groupe, metal, tube } from './outils.js';
+import { cable, ecran, groupe, metal, tube, PI } from './outils.js';
 
-const { PI, cos, sin } = Math;
-const arc = (x, y, r, a, b, n = 26) => Array.from({ length: n + 1 }, (_, i) => { const t = a + ((b - a) * i) / n; return [x + r * cos(t), y + r * sin(t)]; });
-// en unités d'une lettre : 1 = hauteur du « o »
-const oreille = (s) => { const c = PI / 2 - s * 1.12, d = PI / 2 - s * 0.38, x = 1.86; return [[x + 0.5 * cos(c), 0.5 + 0.5 * sin(c)], [x + s * 0.485, 1.17], [x + s * 0.46, 1.23], [x + s * 0.4, 1.21], [x + 0.5 * cos(d), 0.5 + 0.5 * sin(d)]]; };
-const TRAITS = [
-  [[0, 1.62], [0, 1.2], [0, 0.8], ...arc(0.5, 0.5, 0.5, PI, 3 * PI, 40)],
-  arc(1.86, 0.5, 0.5, 0, 2 * PI, 40), oreille(-1), oreille(1),
-  [[2.72, 1], [2.72, 0.7], ...arc(3.14, 0.42, 0.42, PI, 2 * PI), [3.56, 0.7], [3.56, 1]],
-  [[3.92, 0], [3.92, 0.3], ...arc(4.34, 0.58, 0.42, PI, 0), [4.76, 0.3], [4.76, 0]],
-  [...arc(5.42, 0.745, 0.255, 0.5, 1.5 * PI), ...arc(5.42, 0.235, 0.255, PI / 2, -PI + 0.5).slice(1)],
-];
-const L = 5.68, H = 1.62, E = 0.2; // largeur et hauteur du mot, taille d'une lettre en mètres
+// tracé en béziers ; chaque M commence un tube, là où la plume rebrousse chemin
+const TRACE = 'M 10 285 C 70 262 128 176 136 112 C 141 62 104 56 96 104 C 88 156 80 214 84 256 C 88 296 112 306 134 296 C 168 280 172 226 150 208 M 150 208 C 168 226 196 222 218 212 M 254 206 C 216 192 188 226 190 260 C 193 302 236 308 258 280 C 278 252 276 212 254 206 M 254 206 C 280 226 304 220 322 204 M 322 204 C 308 240 300 272 312 290 C 332 316 372 262 384 204 M 384 204 C 372 240 364 272 376 290 C 392 310 420 276 432 242 C 440 216 446 202 454 206 C 466 212 452 262 446 298 M 446 298 C 456 252 484 200 508 206 C 530 212 508 258 510 280 C 514 308 542 292 558 266 C 574 240 588 214 596 192 M 596 192 C 594 230 636 246 630 278 C 622 322 540 336 420 334 C 280 332 150 336 60 366';
+const L = 1.3, H = 0.72, E = 0.00172, R = 0.0125, Z = 0.05;
+const point = (x, y) => new THREE.Vector3((x - (y - 210) * 0.21 - 320) * E, (210 - y) * E, 0);
+const TUBES = TRACE.split('M').slice(1).map((d) => {
+  const n = d.match(/-?\d+/g).map(Number), p = [], c = new THREE.CurvePath();
+  for (let i = 0; i < n.length; i += 2) p.push(point(n[i], n[i + 1]));
+  for (let i = 0; i + 3 < p.length; i += 3) c.add(new THREE.CubicBezierCurve3(p[i], p[i + 1], p[i + 2], p[i + 3]));
+  return c;
+});
 
 export function neon() {
-  const l = 1.42, h = 0.5, place = ([x, y]) => [(x - L / 2) * E, (y - H / 2 + 0.02) * E];
-  // le tube : blanc chaud au cœur, ambre sur les bords
+  // le tube : presque blanc au cœur, orange sur les bords
   const verre = new THREE.ShaderMaterial({
     vertexShader: 'varying vec3 n, v; void main() { vec4 p = modelViewMatrix * vec4(position, 1.); n = normalMatrix * normal; v = -p.xyz; gl_Position = projectionMatrix * p; }',
-    fragmentShader: 'varying vec3 n, v; void main() { float f = pow(max(dot(normalize(n), normalize(v)), 0.), 1.4); gl_FragColor = vec4(mix(vec3(1., .3, .02), vec3(1., .74, .33), f), 1.);\n#include <colorspace_fragment>\n}',
+    fragmentShader: 'varying vec3 n, v; void main() { float f = pow(max(dot(normalize(n), normalize(v)), 0.), 2.2); gl_FragColor = vec4(mix(vec3(1., .13, .01), vec3(1., .78, .42), f), 1.);\n#include <colorspace_fragment>\n}',
   });
-  // le panneau reçoit la lueur, dessinée le long du même tracé
-  const fond = ecran(l, h, 1024, 1, (c, W, Y) => {
+  const halo = ecran(L, H, 1024, 1, (c, W, Y) => {
     c.clearRect(0, 0, W, Y);
     c.lineCap = c.lineJoin = 'round';
-    const k = W / l;
-    for (const [flou, large, teinte] of [[74, 26, '#ff7a1a'], [60, 20, '#ff7a1a'], [24, 14, '#ffa53a']]) for (const t of TRAITS) {
-      c.shadowColor = '#ff8a1f'; c.shadowBlur = flou; c.lineWidth = large; c.strokeStyle = teinte; c.beginPath();
-      for (const p of t) { const [x, y] = place(p); c.lineTo(W / 2 + x * k, Y / 2 - y * k); }
+    for (const [flou, large, teinte, a] of [[70, 34, '#ff5a12', 0.55], [30, 20, '#ff6a1c', 0.6], [10, 15, '#ff7a28', 0.7]]) {
+      c.filter = `blur(${flou * 0.45}px)`; c.globalAlpha = a; c.lineWidth = large; c.strokeStyle = teinte; c.beginPath();
+      for (const t of TUBES) t.getSpacedPoints(60).forEach((p, i) => c[i ? 'lineTo' : 'moveTo'](W / 2 + (p.x * W) / L, Y / 2 - (p.y * W) / L));
       c.stroke();
     }
-  }, { transparent: true, toneMapped: false });
-  fond.userData.anime(0, 0, 0);
-  fond.position.z = 0.041;
-  const s = new THREE.Shape(), a = l / 2 - h / 2; // un panneau en forme de gélule
-  s.absarc(a, 0, h / 2, -PI / 2, PI / 2).absarc(-a, 0, h / 2, PI / 2, 1.5 * PI);
-  const plaque = extruder(s, 0.02, '#141d38', 0.006);
-  plaque.position.z = 0.02;
-  const g = groupe(0, 0, 0, plaque, fond);
-  for (const t of TRAITS) {
-    const m = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(t.map((p) => new THREE.Vector3(...place(p), 0.062)), false, 'centripetal'), t.length > 10 ? 90 : 24, 0.0125, 10), verre);
+  }, { transparent: true, toneMapped: false, depthWrite: false });
+  halo.userData.anime(0, 0, 0);
+  halo.position.z = 0.006;
+  const g = groupe(0, 0, 0, halo), bille = new THREE.SphereGeometry(R, 12, 8);
+  for (const t of TUBES) {
+    const m = groupe(0, 0, Z, new THREE.Mesh(new THREE.TubeGeometry(t, t.curves.length * 28, R, 10), verre));
+    for (const u of [0, 1]) { const b = new THREE.Mesh(bille, verre); b.position.copy(t.getPoint(u)); m.add(b); }
     g.add(m);
-    for (const p of [t[0], t.at(-1)]) { const b = new THREE.Mesh(new THREE.SphereGeometry(0.0125, 10, 8), verre); b.position.set(...place(p), 0.062); g.add(b); }
   }
-  for (const x of [-1, 1]) { const v = groupe(x * (l / 2 - 0.045), 0, 0.034, tube(0.012, 0.01, metal())); v.rotation.x = PI / 2; g.add(v); }
-  g.add(cable([[l / 2 - 0.3, -h / 2 + 0.01, 0.012], [l / 2 - 0.29, -h / 2 - 0.12, 0.012], [l / 2 - 0.33, -h / 2 - 0.3, 0.012], [l / 2 - 0.32, -h / 2 - 0.6, 0.012]], 0.006, '#20242c'));
+  // les petites fixations qui le tiennent au mur, et son fil
+  for (const [i, u] of [[0, 0.03], [0, 0.42], [2, 0.5], [4, 0.45], [6, 0.62], [7, 0.12], [7, 0.62]]) { const p = TUBES[i].getPoint(u), v = groupe(p.x, p.y, 0, tube(0.006, Z, metal('#e9e4da', 0.4))); v.rotation.x = PI / 2; g.add(v); }
+  const f = TUBES[7].getPoint(1);
+  g.add(cable([[f.x, f.y, Z], [f.x - 0.02, f.y - 0.03, 0.02], [f.x + 0.02, f.y - 0.16, 0.012], [f.x + 0.05, f.y - 0.42, 0.012]], 0.005, '#17130f'));
   return g;
 }

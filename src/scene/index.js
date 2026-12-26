@@ -2,53 +2,40 @@
 import * as THREE from 'three';
 import { dessiner } from '../reseau.js';
 import { peindreLed, rangees } from '../led.js';
-import { PI, C, mat, lueur, metal, laque, piece, boite, bloc, tube, boule, tour, extruder, profil, groupe, tourner, figer, figerSurPlace, souffler, ombre, ecran, affiche, police } from './outils.js';
+import { PI, C, mat, lueur, metal, laque, mt, piece, boite, bloc, tube, boule, tour, extruder, profil, groupe, tourner, figer, figerSurPlace, souffler, ombre, ecran, affiche, police } from './outils.js';
 import { decor, voie, voiture, disque, SOL, LAMPADAIRES } from './decor.js';
 import { creerMilo, creerVie } from './milo.js';
+import { flanc, LIVREES } from './livrees.js';
+import { litiere } from './litiere.js';
 import { neon } from './neon.js';
 
 /* ---------- trams ---------- */
 
-const LIVREES = {
-  // les hirondelles de la ligne 1, les fleurs de la 2, les fonds marins de la 3
-  1: { c: '#0a5cab', motif(x) { for (const [X, Y, s, a] of [[90, 420, 1.1, -0.3], [250, 385, 1.5, 0.2], [410, 430, 1, -0.1], [170, 470, 0.8, 0.4], [340, 480, 0.8, -0.4], [60, 45, 0.7, 0.2], [440, 42, 0.8, -0.2]]) { x.save(); x.translate(X, Y); x.rotate(a); x.scale(s, s); x.fillStyle = '#fff'; x.beginPath(); x.moveTo(0, 8); x.quadraticCurveTo(-18, -22, -58, -26); x.quadraticCurveTo(-26, -8, -14, 14); x.lineTo(-20, 40); x.lineTo(0, 22); x.lineTo(20, 40); x.lineTo(14, 14); x.quadraticCurveTo(26, -8, 58, -26); x.quadraticCurveTo(18, -22, 0, 8); x.fill(); x.restore(); } } },
-  2: { c: '#ee7a06', motif(x) { [[70, 420, 44, '#f8d33a'], [185, 470, 34, '#d5302f'], [280, 405, 50, '#fff3d6'], [400, 465, 40, '#f8d33a'], [470, 390, 28, '#7fb035'], [110, 40, 26, '#d5302f'], [390, 44, 30, '#f8d33a']].forEach(([X, Y, r, c], i) => { x.fillStyle = c; for (let k = 0; k < 6; k++) { const a = k * 1.047 + i; x.beginPath(); x.ellipse(X + Math.cos(a) * r * 0.62, Y + Math.sin(a) * r * 0.62, r * 0.5, r * 0.3, a, 0, 7); x.fill(); } x.fillStyle = '#7a3a10'; x.beginPath(); x.arc(X, Y, r * 0.27, 0, 7); x.fill(); }); } },
-  3: { c: '#b9c900', motif(x) { for (const [X, Y, s, c] of [[90, 425, 1.2, '#1a7f93'], [250, 470, 0.9, '#fff'], [380, 410, 1.3, '#1d5f86'], [460, 480, 0.8, '#e2562c'], [120, 44, 0.8, '#1a7f93'], [400, 42, 0.7, '#fff']]) { x.save(); x.translate(X, Y); x.scale(s, s); x.fillStyle = c; x.beginPath(); x.ellipse(0, 0, 40, 19, 0, 0, 7); x.moveTo(30, 0); x.lineTo(64, -20); x.lineTo(64, 20); x.fill(); x.fillStyle = '#0c2c3a'; x.beginPath(); x.arc(-22, -4, 4, 0, 7); x.fill(); x.restore(); } } },
-};
 const vitres = [];
 
 function rame(ligne) {
-  const { motif } = LIVREES[ligne]; let { c } = LIVREES[ligne];
-  const g = groupe(), caisses = [], peinture = laque(c), noir = mat('#0f1722', { roughness: 0.12, metalness: 0.2 });
-  // deux dessins côte à côte : caisse du milieu, caisse de tête ; et la même chose pour ce qui s'allume
-  const flanc = (allume) => {
-    const cv = Object.assign(document.createElement('canvas'), { width: 1024, height: 512 }), x = cv.getContext('2d');
-    for (const bout of [0, 1]) {
-      x.save(); x.translate(bout * 512, 0); x.beginPath(); x.rect(0, 0, 512, 512); x.clip();
-      x.fillStyle = allume ? '#000' : c; x.fillRect(0, 0, 512, 512);
-      if (!allume) motif(x);
-      x.fillStyle = allume ? '#000' : '#131d2a'; x.beginPath(); x.roundRect(16, 86, 480, 214, 26); x.fill();
-      for (const [a, l, h] of bout ? [[34, 200, 176], [252, 104, 344], [374, 104, 176]] : [[34, 104, 176], [160, 192, 344], [374, 104, 176]]) { x.fillStyle = allume ? '#ffdf9e' : h > 200 ? '#22303f' : '#2b3b4d'; x.beginPath(); x.roundRect(a, 104, l, allume ? 176 : h, 14); x.fill(); if (h > 200 && !allume) { x.fillStyle = c; x.fillRect(a + l / 2 - 3, 104, 6, h); } }
-      x.restore();
-    }
-    const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8;
-    return t;
-  };
-  const cote = new THREE.MeshPhysicalMaterial({ map: flanc(false), emissiveMap: flanc(true), emissive: '#fff', emissiveIntensity: 0, roughness: 0.35, clearcoat: 1, clearcoatRoughness: 0.15 });
+  const g = groupe(), caisses = [], noir = mat('#0f1722', { roughness: 0.12, metalness: 0.2 }), { unis, motif } = LIVREES[ligne], P = 384; // pixels par flanc
+  const toile = (l, h, peindre) => { const cv = Object.assign(document.createElement('canvas'), { width: l, height: h }); peindre(cv.getContext('2d')); const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t; };
+  // les cinq flancs côte à côte ; et la même chose, plus petite, pour ce qui s'allume
+  const flancs = (allume, or) => toile((allume ? P / 4 : P) * 5, allume ? P / 4 : P, (x) => { for (let i = 0; i < 5; i++) { x.setTransform(1, 0, 0, 1, 0, 0); const e = (allume ? P / 4 : P) / 512; x.setTransform(e, 0, 0, e, i * 512 * e, 0); x.save(); x.beginPath(); x.rect(0, 0, 512, 512); x.clip(); flanc(x, ligne, i, allume, or); x.restore(); } });
+  // le nez et le toit : la même livrée, en motif répété
+  const carte = motif && toile(384, 332, motif), peintures = {};
+  if (carte) carte.wrapS = carte.wrapT = THREE.RepeatWrapping;
+  const peinture = (i) => (peintures[carte ? 0 : unis(i)] ??= Object.assign(new THREE.MeshPhysicalMaterial({ color: carte ? '#fff' : unis(i), map: carte ?? null, roughness: 0.38, clearcoat: 1, clearcoatRoughness: 0.12 }), { userData: carte ? { m: 0.31 } : {} }));
+  const cote = new THREE.MeshPhysicalMaterial({ map: flancs(false), emissiveMap: flancs(true), emissive: '#fff', emissiveIntensity: 0, roughness: 0.35, clearcoat: 1, clearcoatRoughness: 0.15 });
   vitres.push(cote);
   for (let i = 0; i < 5; i++) {
     const bout = i === 0 || i === 4, l = bout ? 0.56 : 0.44, s = i ? -1 : 1, k = groupe();
     if (bout) {
-      const nez = extruder(profil([[-0.28, 0.05], [0.2, 0.05], [0.255, 0.1], [0.265, 0.2], [0.13, 0.46], [0.06, 0.49], [-0.28, 0.49]]), 0.3, peinture, 0.025, 4), vitre = extruder(profil([[0.288, 0.235], [0.158, 0.475], [0.1, 0.475], [0.23, 0.235]]), 0.25, noir, 0.012, 3);
+      const nez = extruder(profil([[-0.28, 0.05], [0.2, 0.05], [0.255, 0.1], [0.265, 0.2], [0.13, 0.46], [0.06, 0.49], [-0.28, 0.49]]), 0.3, peinture(i), 0.025, 4), vitre = extruder(profil([[0.288, 0.235], [0.158, 0.475], [0.1, 0.475], [0.23, 0.235]]), 0.25, noir, 0.012, 3);
       nez.rotation.y = vitre.rotation.y = -PI / 2;
       k.add(nez, vitre);
       for (const x of [-0.11, 0.11]) k.add(boule(0.022, i ? lueur('#e23b32', 1) : lueur('#fff3cf', 1.8), x, 0.17, 0.283, 1.3, 0.7, 0.5));
       k.add(bloc(0.16, 0.045, 0.004, lueur('#ffb300', 0.9), 0, 0.105, 0.29));
-    } else k.add(boite(0.35, 0.44, l, peinture, 0, 0.05, 0, 0.03));
+    } else k.add(boite(0.35, 0.44, l, peinture(i), 0, 0.05, 0, 0.03));
     for (const d of [-1, 1]) {
       const p = new THREE.PlaneGeometry(bout ? 0.4 : 0.42, 0.42), uv = p.attributes.uv;
-      for (let j = 0; j < uv.count; j++) uv.setX(j, ((d * (bout ? 1 : 1) > 0 ? 1 - uv.getX(j) : uv.getX(j)) + (bout ? 1 : 0)) / 2);
-      if (d > 0) for (let j = 0; j < uv.count; j++) uv.setX(j, (bout ? 1.5 : 0.5) - uv.getX(j)); // les motifs ne sont pas en miroir
+      for (let j = 0; j < uv.count; j++) uv.setX(j, ((d > 0 ? uv.getX(j) : 1 - uv.getX(j)) + i) / 5);
       k.add(piece(p, cote, d * 0.1765, 0.272, bout ? -0.075 : 0, 0, (d * PI) / 2));
     }
     k.add(boite(0.24, 0.05, l * 0.62, C.gris, 0, 0.49, bout ? -0.08 : 0, 0.015), bloc(0.3, 0.05, l * 0.8, C.noir, 0, 0.0, 0));
@@ -60,7 +47,7 @@ function rame(ligne) {
     g.add(f);
   }
   /** La livrée en or, pour qui a tout trouvé. */
-  const dorer = () => { c = '#eeb02c'; cote.map = flanc(false); peinture.color.set(c); peinture.metalness = 0.6; peinture.roughness = 0.25; cote.metalness = 0.35; };
+  const dorer = () => { const or = '#eeb02c'; cote.map = flancs(false, or); cote.metalness = 0.35; for (const m of Object.values(peintures)) { Object.assign(m, { map: null, metalness: 0.6, roughness: 0.25, needsUpdate: true }); m.color.set(or); } };
   return { g, caisses, ecarts: [1.02, 0.49, 0, -0.49, -1.02], dorer };
 }
 
@@ -192,11 +179,24 @@ function ventilateur() {
 }
 
 function robot() {
-  // la mascotte de Bouns'Bot
-  const g = groupe(-3.29, 1.545, 0.72), r = laque('#d9463b');
+  // la mascotte de Bouns'Bot, d'après son logo : une tête en cloche, de gros yeux qui regardent en coin, un petit sourire
+  const g = groupe(-3.29, 1.545, 0.72), r = laque('#d9281b'), encre = mat('#0c0c0e', { roughness: 0.3 }), Y = 0.055, A = 0.86;
   g.rotation.y = PI / 2;
-  g.add(boite(0.2, 0.11, 0.13, r, 0, 0, 0, 0.04), boule(0.135, r, 0, 0.22, 0, 1.12, 0.86, 0.9), boite(0.2, 0.11, 0.05, '#10151d', 0, 0.165, 0.09, 0.024), tube(0.007, 0.08, C.gris, 0, 0.32, 0), boule(0.022, lueur('#ffd447', 1.2), 0, 0.41, 0));
-  for (const s of [-1, 1]) g.add(boule(0.02, lueur('#8fe3ff', 1.6), s * 0.048, 0.222, 0.115, 1, 1.3, 0.5), boule(0.03, r, s * 0.13, 0.07, 0), boule(0.028, C.gris, s * 0.15, 0.22, 0, 0.5, 1, 1));
+  const galbe = new THREE.SplineCurve([[0, 0], [0.08, 0.004], [0.138, 0.034], [0.167, 0.084], [0.168, 0.12], [0.153, 0.168], [0.124, 0.214], [0.086, 0.251], [0.045, 0.274], [0, 0.281]].map((p) => new THREE.Vector2(...p))).getPoints(48);
+  const tete = tour(galbe.map((p) => [Math.max(0, p.x), p.y]), r, 0, Y, 0, 48);
+  tete.scale.z = A;
+  const rond = (R, c, x, y, z, plat) => { const m = piece(new THREE.SphereGeometry(R, 32, 20), c, x, y, z); m.scale.z = plat; return m; };
+  /** Le point du visage à cet endroit, un peu décollé. */
+  const peau = (x, y, d = 0) => { const k = galbe.findIndex((p, i) => i > 4 && p.y >= y), R = galbe[k].x; return new THREE.Vector3(x, Y + y, A * Math.sqrt(Math.max(0, R * R - x * x)) + d); };
+  const trait = (pts, e) => { const c = new THREE.CatmullRomCurve3(pts.map(([x, y]) => peau(x, y, 0.001))), o = groupe(0, 0, 0, piece(new THREE.TubeGeometry(c, 16, e, 8), encre)); for (const u of [0, 1]) o.add(boule(e, encre, ...c.getPoint(u).toArray())); return o; };
+  g.add(tete, extruder(profil([[-0.105, 0], [0.105, 0], [0.075, 0.075], [-0.075, 0.075]]), 0.12, laque('#e53a2e'), 0.008, 3), tube(0.0075, 0.05, laque('#b01c12'), 0, Y + 0.272, 0), rond(0.028, laque('#e94a3c'), 0, Y + 0.335, 0, 1));
+  for (const s of [-1, 1]) {
+    g.add(rond(0.042, laque('#e4402f'), s * 0.172, Y + 0.158, -0.01, 1));
+    const o = groupe(...peau(s * 0.069, 0.118, -0.004).toArray(), rond(0.05, mat('#ffffff', { roughness: 0.15 }), 0, 0, 0, 0.34), rond(0.0335, encre, 0.0125, 0.0075, 0.0105, 0.3), rond(0.007, '#ffffff', 0.022, 0.021, 0.0195, 0.4));
+    o.rotation.set(-0.02, s * 0.36, 0);
+    g.add(o, trait([[s * 0.069 - 0.024, 0.2 + s * 0.0045], [s * 0.069, 0.2075], [s * 0.069 + 0.024, 0.2 - s * 0.0045]], 0.0052));
+  }
+  g.add(trait([[-0.023, 0.062], [0, 0.056], [0.023, 0.062]], 0.0045));
   return figerSurPlace(g);
 }
 
@@ -242,8 +242,12 @@ export async function creerScene({ trouver = () => {}, son = {} } = {}) {
   const cadre = (w, h, x, y, z, peindre, ry = 0) => { const g = groupe(x, y, z, boite(w + 0.05, h + 0.05, 0.03, C.bois, 0, -h / 2 - 0.025, 0, 0.006), affiche(w, h, 384, peindre)); g.children[1].position.z = 0.017; g.rotation.y = ry; scene.add(g); };
   cadre(0.42, 0.56, 3.12, 1.95, -2.62, (c, L, H) => { c.fillStyle = '#1a1a1c'; c.fillRect(0, 0, L, H); c.strokeStyle = c.fillStyle = C.or; c.lineWidth = 26; c.lineCap = 'round'; c.lineJoin = 'round'; c.beginPath(); c.moveTo(78, H * 0.36); c.lineTo(L / 2, H * 0.44); c.lineTo(L - 78, H * 0.36); c.stroke(); for (const s of [-1, 1]) { c.beginPath(); c.roundRect(L / 2 + s * 106 - 17, H * 0.36 - 58, 34, 116, 12); c.fill(); c.beginPath(); c.roundRect(L / 2 + s * 142 - 9, H * 0.36 - 22, 18, 44, 7); c.fill(); } c.fillStyle = '#fff'; c.textAlign = 'center'; c.font = police(46, 800); c.fillText('Muscouns', L / 2, H * 0.74); });
   cadre(0.5, 0.36, -3.47, 2.35, 0.62, (c, L, H) => { c.fillStyle = '#f7efe0'; c.fillRect(0, 0, L, H); [['#0a5cab', 0.3], ['#ee7a06', 0.45], ['#b9c900', 0.6], ['#287431', 0.75]].forEach(([k, y], i) => { c.strokeStyle = k; c.lineWidth = 15; c.lineJoin = 'round'; c.beginPath(); c.moveTo(26, H * y); c.lineTo(L * (0.25 + i * 0.09), H * y); c.lineTo(L * (0.42 + i * 0.09), H * (1.02 - y)); c.lineTo(L - 26, H * (1.02 - y)); c.stroke(); }); }, PI / 2);
+  // un mur de tasseaux en noyer derrière le bureau : le néon ressort, même en plein jour
+  const tasseaux = groupe(-1.68, 0.9, -2.622, bloc(1.74, 1.9, 0.006, '#15110f'));
+  for (let i = 0; i < 29; i++) tasseaux.add(bloc(0.04, 1.9, 0.024, mt('bois', '#6a4128'), -0.84 + i * 0.06, 0, 0.012));
+  scene.add(figer(tasseaux));
   const enseigne = neon();
-  enseigne.position.set(-1.72, 2.36, -2.65);
+  enseigne.position.set(-1.68, 2.4, -2.605);
   scene.add(enseigne);
 
   await souffler();
@@ -312,7 +316,10 @@ export async function creerScene({ trouver = () => {}, son = {} } = {}) {
   let nuitVue = 0, caresses = 0;
   anime.push((t, dt) => vie.animer(t, dt, camera, nuitVue));
   zone('milo', [0, 0, 0], [0.55, 0.6, 0.75], () => { vie.caresser(); son.ronron?.(); coeurs(); if (++caresses >= 3) trouver('milo'); }, (z) => { z.position.copy(milo.objet.position).y += 0.25; z.rotation.y = milo.objet.rotation.y; z.updateMatrixWorld(); });
-  zone('litiere', [-3.02, 0.45, 2.1], [0.65, 0.9, 0.65], () => { son.clic?.(); vie.aller('litiere', () => trouver('litiere')); });
+  const lit = litiere();
+  scene.add(lit.g);
+  anime.push(lit.animer);
+  zone('litiere', [-3.02, 0.4, 2.1], [0.75, 0.75, 0.65], () => { son.clic?.(); lit.nettoyer(); vie.aller('litiere', () => trouver('litiere')); });
   // petits cœurs qui montent quand on le caresse
   const forme = new THREE.Shape(); forme.moveTo(0, -0.05); forme.bezierCurveTo(-0.09, 0.01, -0.05, 0.075, 0, 0.032); forme.bezierCurveTo(0.05, 0.075, 0.09, 0.01, 0, -0.05);
   const lot = Array.from({ length: 5 }, () => { const c = new THREE.Mesh(new THREE.ShapeGeometry(forme), new THREE.MeshBasicMaterial({ color: '#ff5d6c', transparent: true, side: THREE.DoubleSide })); c.visible = false; c.userData.u = 1; scene.add(c); return c; });
@@ -330,7 +337,7 @@ export async function creerScene({ trouver = () => {}, son = {} } = {}) {
   soleil.shadow.radius = 4;
   const ciel = new THREE.HemisphereLight('#fff', '#fff', 1);
   const point = (c, x, y, z, r) => { const l = new THREE.PointLight(c, 0, r, 1.5); l.position.set(x, y, z); scene.add(l); return l; };
-  const lum = { lampe: point('#ffcf8a', -2.45, 1.38, -2.05, 4.5), ecran: point('#5a9cff', -1.6, 1.5, -1.6, 4), neon: point('#ffb45e', -1.72, 2.3, -2.2, 3.2), atelier: point('#ffb067', 1.4, 2.5, 2.1, 4.5), rue: point('#ffc46b', 0.6, 0.9, 5.3, 4.5), salon: point('#ffb873', 1.3, 2.6, -0.4, 6.5) };
+  const lum = { lampe: point('#ffcf8a', -2.45, 1.38, -2.05, 4.5), ecran: point('#5a9cff', -1.6, 1.5, -1.6, 4), neon: point('#ff8f45', -1.72, 2.3, -2.2, 3.2), atelier: point('#ffb067', 1.4, 2.5, 2.1, 4.5), rue: point('#ffc46b', 0.6, 0.9, 5.3, 4.5), salon: point('#ffb873', 1.3, 2.6, -0.4, 6.5) };
   const globe = new THREE.MeshStandardMaterial({ color: '#fff4d8', emissive: '#ffcf80', emissiveIntensity: 0 });
   for (const [x, z] of LAMPADAIRES) scene.add(boule(0.085, globe, x, SOL + 1.51, z));
   scene.add(soleil, soleil.target, ciel);
