@@ -23,11 +23,14 @@
   <meta property="og:title" content="Muscouns : compter ses répétitions avec l’Apple Watch">
   <meta property="og:description" content="Muscouns, app de musculation pour iPhone et Apple Watch : elle reconnaît l’exercice et compte les répétitions au gyroscope. Essaie l’algorithme dans la page.">
   <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://fabienbounoir.github.io/portfolio/#site","url":"https://fabienbounoir.github.io/portfolio/","name":"Fabien Bounoir","inLanguage":"fr","publisher":{"@id":"https://fabienbounoir.github.io/portfolio/#moi"}},{"@type":"WebPage","@id":"https://fabienbounoir.github.io/portfolio/projets/muscouns/","url":"https://fabienbounoir.github.io/portfolio/projets/muscouns/","name":"Muscouns : compter ses répétitions avec l’Apple Watch","description":"Muscouns, app de musculation pour iPhone et Apple Watch : elle reconnaît l’exercice et compte les répétitions au gyroscope. Essaie l’algorithme dans la page.","inLanguage":"fr","isPartOf":{"@id":"https://fabienbounoir.github.io/portfolio/#site"},"about":{"@id":"https://fabienbounoir.github.io/portfolio/#moi"}},{"@type":"Person","@id":"https://fabienbounoir.github.io/portfolio/#moi","name":"Fabien Bounoir","alternateName":"bouns","url":"https://fabienbounoir.github.io/portfolio/","jobTitle":"Développeur full stack et mobile","worksFor":{"@type":"Organization","name":"Sopra Steria"},"alumniOf":{"@type":"CollegeOrUniversity","name":"Epitech Montpellier"},"address":{"@type":"PostalAddress","addressLocality":"Montpellier","addressCountry":"FR"},"knowsAbout":["JavaScript","TypeScript","Svelte","Angular","React Native","Expo","Swift","Three.js","Node.js","open data","temps réel"],"sameAs":["https://www.linkedin.com/in/bouns/","https://github.com/FabienBounoir"]},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Fabien Bounoir","item":"https://fabienbounoir.github.io/portfolio/"},{"@type":"ListItem","position":2,"name":"Muscouns","item":"https://fabienbounoir.github.io/portfolio/projets/muscouns/"}]}]}</script>
-  <script type="module" crossorigin src="/portfolio/assets/index-B8T1-Srl.js"></script>
+  <script type="module" crossorigin src="/portfolio/assets/index-BH_1Q6Eg.js"></script>
   <link rel="modulepreload" crossorigin href="/portfolio/assets/modulepreload-polyfill-BnyTyFZV.js">
+  <link rel="modulepreload" crossorigin href="/portfolio/assets/preload-helper-CZdRHLWk.js">
   <link rel="modulepreload" crossorigin href="/portfolio/assets/oeufs-Du_lmjAH.js">
+  <link rel="modulepreload" crossorigin href="/portfolio/assets/repetitions-CAlO1t_F.js">
+  <link rel="modulepreload" crossorigin href="/portfolio/assets/veille-C3V_cN0_.js">
+  <link rel="stylesheet" crossorigin href="/portfolio/assets/preload-helper-BFExKK45.css">
   <link rel="stylesheet" crossorigin href="/portfolio/assets/oeufs-DCXW5X7K.css">
-  <link rel="stylesheet" crossorigin href="/portfolio/assets/pages-2RC4o-ne.css">
 </head>
 <body class="page" data-etape="muscouns">
   <a class="passer" href="#corps">Aller au contenu</a>
@@ -58,8 +61,9 @@
 
     <section>
       <h2>Essaie le compteur</h2>
-      <p>La page fabrique le mouvement d’un poignet, avec du bruit et un rythme irrégulier. Le compteur ne reçoit que ce signal, jamais la réponse. C’est l’algorithme de la montre, réécrit en JavaScript.</p>
+      <p>La page fabrique le mouvement d’un poignet, avec du bruit et un rythme irrégulier. Le compteur ne reçoit que ce signal, jamais la réponse. C’est l’algorithme de la montre, réécrit en JavaScript. Le mannequin suit ce même mouvement, et ses muscles s’allument quand ils travaillent.</p>
       <div class="bande">
+        <div class="salle" id="salle"></div>
         <fieldset class="reglages">
           <legend class="discret">Exercice</legend>
           <label><input type="radio" name="exercice" value="curl" checked> Curl</label>
